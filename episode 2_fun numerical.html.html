@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Adventure: Guardians of Amanah - Episode 2</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Fredoka', sans-serif;
+            /* New Gradient Background */
+            background: linear-gradient(180deg, #bae6fd 0%, #f0f9ff 50%, #e0f2fe 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* --- BACKGROUND DECORATIONS --- */
+        .decorations-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none; /* Allows clicking through */
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        /* Animated Clouds */
+        .cloud {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 50px;
+            animation: moveCloud linear infinite;
+        }
+        
+        .cloud::after, .cloud::before {
+            content: '';
+            position: absolute;
+            background: inherit;
+            border-radius: 50%;
+        }
+
+        .cloud.one { width: 100px; height: 40px; top: 10%; left: -120px; animation-duration: 25s; }
+        .cloud.one::after { width: 40px; height: 40px; top: -20px; left: 15px; }
+        .cloud.one::before { width: 30px; height: 30px; top: -15px; left: 45px; }
+
+        .cloud.two { width: 140px; height: 50px; top: 30%; left: -160px; animation-duration: 35s; animation-delay: 5s; opacity: 0.4; }
+        .cloud.two::after { width: 60px; height: 60px; top: -30px; left: 20px; }
+        .cloud.two::before { width: 50px; height: 50px; top: -25px; left: 60px; }
+
+        .cloud.three { width: 90px; height: 35px; top: 60%; left: -100px; animation-duration: 40s; animation-delay: 2s; opacity: 0.5; }
+        .cloud.three::after { width: 35px; height: 35px; top: -18px; left: 12px; }
+
+        @keyframes moveCloud {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(120vw); }
+        }
+
+        /* Floating Math Symbols */
+        .floating-symbol {
+            position: absolute;
+            font-size: 3rem;
+            color: rgba(14, 165, 233, 0.15); /* Very subtle blue */
+            font-weight: bold;
+            animation: floatSymbol 6s ease-in-out infinite;
+        }
+
+        .sym-1 { top: 15%; right: 10%; animation-delay: 0s; font-size: 4rem; }
+        .sym-2 { top: 40%; left: 5%; animation-delay: 1s; font-size: 2.5rem; color: rgba(244, 63, 94, 0.1); /* Subtle rose */ }
+        .sym-3 { top: 70%; right: 15%; animation-delay: 2s; font-size: 3.5rem; color: rgba(139, 92, 246, 0.1); /* Subtle purple */ }
+        .sym-4 { top: 85%; left: 20%; animation-delay: 3s; font-size: 2rem; }
+
+        @keyframes floatSymbol {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(10deg); }
+        }
+        
+        /* Updated Card Style for Glassmorphism */
+        .card {
+            background: rgba(255, 255, 255, 0.9); /* Slightly transparent */
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 1rem;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.1);
+            transition: transform 0.2s;
+        }
+        
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(31, 38, 135, 0.15);
+        }
+
+        .btn-primary {
+            background-color: #0ea5e9;
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            transition: all 0.2s;
+            border-bottom: 4px solid #0284c7;
+        }
+
+        .btn-primary:active {
+            transform: translateY(2px);
+            border-bottom: 0px solid #0284c7;
+        }
+
+        .btn-ai {
+            background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            transition: all 0.2s;
+            border-bottom: 4px solid #5b21b6;
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+        }
+
+        .btn-ai:active {
+            transform: translateY(2px);
+            border-bottom: 0px solid #5b21b6;
+        }
+
+        .btn-option {
+            background-color: #f3f4f6;
+            border: 2px solid #e5e7eb;
+            color: #374151;
+            padding: 0.75rem;
+            border-radius: 0.75rem;
+            font-weight: 500;
+            width: 100%;
+            text-align: left;
+            transition: all 0.2s;
+        }
+
+        .btn-option.selected {
+            background-color: #e0f2fe;
+            border-color: #0ea5e9;
+            color: #0369a1;
+        }
+
+        .input-field {
+            border: 2px solid #cbd5e1;
+            border-radius: 0.5rem;
+            padding: 0.5rem 1rem;
+            width: 100%;
+            font-family: inherit;
+            transition: border-color 0.2s;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #0ea5e9;
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+        }
+
+        .feedback-correct {
+            color: #16a34a;
+            background-color: #dcfce7;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            margin-top: 0.5rem;
+            font-weight: 500;
+            animation: bounceIn 0.5s;
+        }
+
+        .feedback-wrong {
+            color: #dc2626;
+            background-color: #fee2e2;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            margin-top: 0.5rem;
+            font-weight: 500;
+            animation: shake 0.4s;
+        }
+
+        /* Visualization Styles */
+        .scale-container {
+            position: relative;
+            height: 120px;
+            width: 220px;
+            margin: 0 auto;
+        }
+        
+        .seesaw-plank {
+            width: 200px;
+            height: 8px;
+            background: #475569;
+            position: absolute;
+            top: 60%;
+            left: 10px;
+            border-radius: 4px;
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-origin: center center;
+            z-index: 10;
+        }
+
+        .seesaw-base {
+            width: 0; 
+            height: 0; 
+            border-left: 20px solid transparent;
+            border-right: 20px solid transparent;
+            border-bottom: 50px solid #cbd5e1;
+            position: absolute;
+            bottom: 10px;
+            left: 90px;
+            z-index: 5;
+        }
+
+        .scale-item {
+            position: absolute;
+            bottom: 10px; /* Offset from plank */
+            font-size: 2.5rem;
+            transition: all 0.5s;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+        }
+
+        /* Marble Styling */
+        .marble-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2px;
+            background: rgba(255,255,255,0.5);
+            padding: 4px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+        }
+        .marble {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #fff, #3b82f6);
+            box-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+
+        /* Clock Styles */
+        .clock {
+            width: 110px;
+            height: 110px;
+            border: 6px solid #334155;
+            border-radius: 50%;
+            position: relative;
+            background: white;
+            margin: 0 auto;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .clock-center {
+            width: 10px;
+            height: 10px;
+            background: #ef4444; /* Red center for visibility */
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 20;
+            border: 2px solid white;
+        }
+        .hand {
+            position: absolute;
+            bottom: 50%;
+            left: 50%;
+            transform-origin: bottom center;
+            background: #334155;
+            border-radius: 4px;
+            z-index: 15;
+            transition: transform 0.3s ease;
+        }
+        .hand-hour {
+            width: 5px;
+            height: 28px;
+            background: #1e293b;
+        }
+        .hand-minute {
+            width: 3px;
+            height: 40px;
+            background: #475569;
+        }
+        
+        /* Positioning 1-12 numbers */
+        .clock-number {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            text-align: center;
+            line-height: 20px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #64748b;
+            top: 50%;
+            left: 50%;
+            /* Magic formula to place numbers in circle */
+            transform: translate(-50%, -50%) 
+                       rotate(var(--rot)) 
+                       translateY(-38px) 
+                       rotate(calc(var(--rot) * -1));
+        }
+
+        /* AI Chat Styles */
+        .ai-message {
+            padding: 1rem;
+            border-radius: 1rem;
+            margin-bottom: 0.5rem;
+            max-width: 80%;
+            position: relative;
+            animation: fadeIn 0.3s ease-out;
+        }
+        .ai-message.user {
+            background-color: #dbeafe;
+            color: #1e40af;
+            margin-left: auto;
+            border-bottom-right-radius: 0.2rem;
+        }
+        .ai-message.bot {
+            background-color: #f3f4f6;
+            color: #374151;
+            margin-right: auto;
+            border-bottom-left-radius: 0.2rem;
+            border: 1px solid #e5e7eb;
+        }
+        .loading-dots:after {
+            content: ' .';
+            animation: dots 1s steps(5, end) infinite;
+        }
+        @keyframes dots {
+            0%, 20% { content: ' .'; }
+            40% { content: ' ..'; }
+            60% { content: ' ...'; }
+            80%, 100% { content: ' '; }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            60% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <!-- Background Decorations -->
+    <div class="decorations-container">
+        <!-- Moving Clouds -->
+        <div class="cloud one"></div>
+        <div class="cloud two"></div>
+        <div class="cloud three"></div>
+        
+        <!-- Floating Math Symbols -->
+        <div class="floating-symbol sym-1">123</div>
+        <div class="floating-symbol sym-2">kg</div>
+        <div class="floating-symbol sym-3">⏰</div>
+        <div class="floating-symbol sym-4">+</div>
+    </div>
+
+    <div class="max-w-4xl mx-auto relative z-10">
+        <!-- Header -->
+        <header class="text-center mb-10">
+            <div class="inline-block bg-white/90 backdrop-blur-sm p-4 rounded-2xl shadow-lg border-b-4 border-blue-200">
+                <h1 class="text-3xl md:text-4xl font-bold text-sky-600 mb-2">
+                    <i class="fa-solid fa-scale-balanced mr-2"></i> Episode 2
+                </h1>
+                <p class="text-slate-600 text-lg">Misi Timbangan Jujur & Penjaga Waktu</p>
+            </div>
+        </header>
+
+        <!-- Intro Card -->
+        <div class="card p-6 mb-8 border-l-8 border-yellow-400">
+            <h2 class="text-xl font-bold text-slate-700 mb-2">🌟 Ahlan Wa Sahlan, Sahabat Amanah!</h2>
+            <p class="text-slate-600">
+                Di episode ini, kita akan belajar menjadi muslim yang <strong>Jujur</strong> dalam menimbang dan <strong>Disiplin</strong> dalam mengatur waktu. Siap untuk misi berikutnya?
+            </p>
+        </div>
+
+        <!-- LEVEL 2: PENGUKURAN -->
+        <section id="level-2" class="mb-12">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="bg-blue-500 text-white w-10 h-10 rounded-full flex items-center justify-center font-bold shadow-md">2</div>
+                <h2 class="text-2xl font-bold text-slate-700 drop-shadow-sm">Level 2: Lebih Berat atau Lebih Ringan</h2>
+            </div>
+
+            <!-- Material Section -->
+            <div class="grid md:grid-cols-2 gap-6 mb-8">
+                <div class="card p-6 bg-gradient-to-br from-white/90 to-blue-50/90">
+                    <h3 class="font-bold text-blue-600 mb-4"><i class="fa-solid fa-scale-unbalanced"></i> Konsep Timbangan</h3>
+                    <div class="space-y-4 text-sm text-slate-700">
+                        <div class="flex items-center gap-3">
+                            <span class="bg-green-100 text-green-700 px-2 py-1 rounded font-bold">Turun 👇</span>
+                            <span>Benda di bawah = <strong>Lebih Berat</strong></span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="bg-yellow-100 text-yellow-700 px-2 py-1 rounded font-bold">Naik 👆</span>
+                            <span>Benda di atas = <strong>Lebih Ringan</strong></span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="bg-gray-100 text-gray-700 px-2 py-1 rounded font-bold">Sejajar ➖</span>
+                            <span>Posisi sama = <strong>Sama Berat</strong></span>
+                        </div>
+                        <div class="bg-blue-100 p-3 rounded-lg text-xs mt-2 italic">
+                            <i class="fa-solid fa-lightbulb text-yellow-500"></i> 
+                            "Pedagang yang jujur akan bersama para Nabi di surga." (Nilai Nabawiyah)
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card p-6 bg-gradient-to-br from-white/90 to-purple-50/90">
+                    <h3 class="font-bold text-purple-600 mb-4"><i class="fa-solid fa-weight-hanging"></i> Rumus "Kunci Rahasia"</h3>
+                    <div class="space-y-3 font-mono text-slate-700 bg-white/80 p-4 rounded-lg border border-purple-100">
+                        <p>1 kg  = 10 ons</p>
+                        <p>1 kg  = 1.000 gram</p>
+                        <p>1 ons = 100 gram</p>
+                    </div>
+                    <div class="mt-3 text-xs text-slate-500">
+                        <ul class="list-disc ml-4 space-y-1">
+                            <li>kg ke ons ➝ tambah nol satu (0)</li>
+                            <li>kg ke gram ➝ tambah nol tiga (000)</li>
+                            <li>gram ke ons ➝ buang dua nol (00)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Challenge Section Level 2 -->
+            <div class="card p-6 md:p-8 bg-white/95 border-2 border-blue-100">
+                <h3 class="text-xl font-bold text-center text-slate-700 mb-6">🎮 Tantangan Timbangan</h3>
+
+                <!-- Soal 1-3: Visual Timbangan -->
+                <div class="grid md:grid-cols-3 gap-8 mb-8">
+                    
+                    <!-- Soal 1 -->
+                    <div class="text-center">
+                        <div class="scale-container mb-4">
+                            <div class="seesaw-base"></div>
+                            <!-- Kol (Kiri) lebih berat dari Wortel (Kanan) -->
+                            <div class="seesaw-plank" style="transform: rotate(-15deg);">
+                                <div class="scale-item" style="left: 0; bottom: 15px; transform: rotate(15deg);">🥬</div> <!-- Kol -->
+                                <div class="scale-item" style="right: 0; bottom: -15px; transform: rotate(15deg);">🥕</div> <!-- Wortel -->
+                            </div>
+                        </div>
+                        <p class="font-bold text-slate-700 mb-2">1. Kol ... dari Wortel</p>
+                        <select id="q2-1" class="input-field mb-2" onchange="checkSelect('q2-1', 'lebih berat')">
+                            <option value="">Pilih jawaban...</option>
+                            <option value="lebih berat">Lebih Berat</option>
+                            <option value="lebih ringan">Lebih Ringan</option>
+                            <option value="sama berat">Sama Berat</option>
+                        </select>
+                        <div id="feedback-q2-1"></div>
+                    </div>
+
+                    <!-- Soal 2 -->
+                    <div class="text-center">
+                        <div class="scale-container mb-4">
+                            <div class="seesaw-base"></div>
+                            <!-- Kol (Kiri) lebih ringan dari Labu (Kanan) -->
+                            <div class="seesaw-plank" style="transform: rotate(15deg);">
+                                <div class="scale-item" style="left: 0; bottom: -15px; transform: rotate(-15deg);">🥬</div> <!-- Kol -->
+                                <div class="scale-item" style="right: 0; bottom: 15px; transform: rotate(-15deg);">🎃</div> <!-- Labu -->
+                            </div>
+                        </div>
+                        <p class="font-bold text-slate-700 mb-2">2. Kol ... dari Labu</p>
+                        <select id="q2-2" class="input-field mb-2" onchange="checkSelect('q2-2', 'lebih ringan')">
+                            <option value="">Pilih jawaban...</option>
+                            <option value="lebih berat">Lebih Berat</option>
+                            <option value="lebih ringan">Lebih Ringan</option>
+                            <option value="sama berat">Sama Berat</option>
+                        </select>
+                        <div id="feedback-q2-2"></div>
+                    </div>
+
+                    <!-- Soal 3 -->
+                    <div class="text-center">
+                        <div class="scale-container mb-4">
+                            <div class="seesaw-base"></div>
+                            <!-- Buku (Kiri) = 9 Kelereng (Kanan) -->
+                            <div class="seesaw-plank" style="transform: rotate(0deg);">
+                                <div class="scale-item" style="left: 0; transform: rotate(0deg);">📕</div>
+                                <!-- Visual Kelereng Baru -->
+                                <div class="scale-item" style="right: 0; transform: rotate(0deg); bottom: 15px;">
+                                    <div class="marble-container">
+                                        <div class="marble"></div><div class="marble"></div><div class="marble"></div>
+                                        <div class="marble"></div><div class="marble"></div><div class="marble"></div>
+                                        <div class="marble"></div><div class="marble"></div><div class="marble"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="font-bold text-slate-700 mb-2">3. Buku ... dengan 9 Kelereng</p>
+                        <select id="q2-3" class="input-field mb-2" onchange="checkSelect('q2-3', 'sama berat')">
+                            <option value="">Pilih jawaban...</option>
+                            <option value="lebih berat">Lebih Berat</option>
+                            <option value="lebih ringan">Lebih Ringan</option>
+                            <option value="sama berat">Sama Berat</option>
+                        </select>
+                        <div id="feedback-q2-3"></div>
+                    </div>
+                </div>
+
+                <div class="border-t-2 border-dashed border-slate-200 my-6"></div>
+
+                <!-- Soal Konversi -->
+                <h4 class="font-bold text-slate-600 mb-4 text-center">🧮 Hitung Cepat Satuan</h4>
+                <div class="grid md:grid-cols-3 gap-4">
+                    <div class="bg-slate-50 p-4 rounded-lg text-center">
+                        <label class="block text-slate-600 font-bold mb-2">2.000 gram = ... kg</label>
+                        <input type="number" id="q2-4" class="input-field text-center w-24" placeholder="0">
+                        <button onclick="checkInput('q2-4', '2')" class="mt-2 text-sm text-blue-500 hover:underline">Cek</button>
+                        <div id="feedback-q2-4"></div>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-lg text-center">
+                        <label class="block text-slate-600 font-bold mb-2">30 ons = ... kg</label>
+                        <input type="number" id="q2-5" class="input-field text-center w-24" placeholder="0">
+                        <button onclick="checkInput('q2-5', '3')" class="mt-2 text-sm text-blue-500 hover:underline">Cek</button>
+                        <div id="feedback-q2-5"></div>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-lg text-center">
+                        <label class="block text-slate-600 font-bold mb-2">5 kg = ... gram</label>
+                        <input type="number" id="q2-6" class="input-field text-center w-24" placeholder="0">
+                        <button onclick="checkInput('q2-6', '5000')" class="mt-2 text-sm text-blue-500 hover:underline">Cek</button>
+                        <div id="feedback-q2-6"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- LEVEL 3: WAKTU -->
+        <section id="level-3" class="mb-12">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="bg-rose-500 text-white w-10 h-10 rounded-full flex items-center justify-center font-bold shadow-md">3</div>
+                <h2 class="text-2xl font-bold text-slate-700 drop-shadow-sm">Level 3: Don't Waste Time</h2>
+            </div>
+
+            <!-- Material Section -->
+            <div class="card p-6 mb-8 border-l-8 border-rose-400">
+                <div class="flex flex-col md:flex-row gap-6 items-center">
+                    <div class="flex-1">
+                        <h3 class="text-xl font-bold text-rose-600 mb-2">⏰ Disiplin Waktu</h3>
+                        <p class="text-slate-600 mb-4">
+                            "Demi masa. Sesungguhnya manusia itu benar-benar dalam kerugian, kecuali orang-orang yang beriman..." (QS. Al-'Asr)
+                        </p>
+                        <ul class="text-sm text-slate-600 space-y-2 bg-rose-50 p-4 rounded-lg">
+                            <li><i class="fa-regular fa-clock text-rose-400"></i> Jarum Pendek = <strong>Jam</strong></li>
+                            <li><i class="fa-regular fa-clock text-rose-400"></i> Jarum Panjang = <strong>Menit</strong></li>
+                        </ul>
+                    </div>
+                    <!-- Jam Interaktif Demo -->
+                    <div class="w-32 text-center">
+                        <div class="clock">
+                            <div class="clock-center"></div>
+                            <!-- Angka Jam 1-12 -->
+                            <div class="clock-number" style="--rot: 30deg;">1</div>
+                            <div class="clock-number" style="--rot: 60deg;">2</div>
+                            <div class="clock-number" style="--rot: 90deg;">3</div>
+                            <div class="clock-number" style="--rot: 120deg;">4</div>
+                            <div class="clock-number" style="--rot: 150deg;">5</div>
+                            <div class="clock-number" style="--rot: 180deg;">6</div>
+                            <div class="clock-number" style="--rot: 210deg;">7</div>
+                            <div class="clock-number" style="--rot: 240deg;">8</div>
+                            <div class="clock-number" style="--rot: 270deg;">9</div>
+                            <div class="clock-number" style="--rot: 300deg;">10</div>
+                            <div class="clock-number" style="--rot: 330deg;">11</div>
+                            <div class="clock-number" style="--rot: 0deg;">12</div>
+
+                            <!-- Pukul 5 -->
+                            <div class="hand hand-hour" style="transform: rotate(150deg);"></div> <!-- 5 * 30deg -->
+                            <div class="hand hand-minute" style="transform: rotate(0deg);"></div>
+                        </div>
+                        <p class="text-center text-xs font-bold mt-2 text-slate-500">Pukul 05.00</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Challenge Section Level 3 -->
+            <div class="card p-6 md:p-8 bg-white/95 border-2 border-rose-100">
+                <h3 class="text-xl font-bold text-center text-slate-700 mb-6">🎮 Tantangan Penjaga Waktu</h3>
+
+                <!-- Soal Jam -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8">
+                    <!-- Jam 1 -->
+                    <div class="flex flex-col items-center">
+                        <div class="clock mb-2">
+                            <div class="clock-center"></div>
+                            <!-- Angka Jam -->
+                            <div class="clock-number" style="--rot: 30deg;">1</div><div class="clock-number" style="--rot: 60deg;">2</div><div class="clock-number" style="--rot: 90deg;">3</div>
+                            <div class="clock-number" style="--rot: 120deg;">4</div><div class="clock-number" style="--rot: 150deg;">5</div><div class="clock-number" style="--rot: 180deg;">6</div>
+                            <div class="clock-number" style="--rot: 210deg;">7</div><div class="clock-number" style="--rot: 240deg;">8</div><div class="clock-number" style="--rot: 270deg;">9</div>
+                            <div class="clock-number" style="--rot: 300deg;">10</div><div class="clock-number" style="--rot: 330deg;">11</div><div class="clock-number" style="--rot: 0deg;">12</div>
+                            
+                            <!-- Pukul 6 -->
+                            <div class="hand hand-hour" style="transform: rotate(180deg);"></div>
+                            <div class="hand hand-minute" style="transform: rotate(0deg);"></div>
+                        </div>
+                        <p class="text-xs text-slate-500 mb-1">Bangun Pagi</p>
+                        <input type="text" id="q3-1" class="input-field text-center h-8 text-sm" placeholder="00.00">
+                        <button onclick="checkTime('q3-1', ['06.00', '6.00', '6', '06'])" class="mt-1 text-xs text-rose-500 hover:underline">Cek</button>
+                        <div id="feedback-q3-1" class="text-xs"></div>
+                    </div>
+
+                    <!-- Jam 2 -->
+                    <div class="flex flex-col items-center">
+                        <div class="clock mb-2">
+                            <div class="clock-center"></div>
+                            <!-- Angka Jam -->
+                            <div class="clock-number" style="--rot: 30deg;">1</div><div class="clock-number" style="--rot: 60deg;">2</div><div class="clock-number" style="--rot: 90deg;">3</div>
+                            <div class="clock-number" style="--rot: 120deg;">4</div><div class="clock-number" style="--rot: 150deg;">5</div><div class="clock-number" style="--rot: 180deg;">6</div>
+                            <div class="clock-number" style="--rot: 210deg;">7</div><div class="clock-number" style="--rot: 240deg;">8</div><div class="clock-number" style="--rot: 270deg;">9</div>
+                            <div class="clock-number" style="--rot: 300deg;">10</div><div class="clock-number" style="--rot: 330deg;">11</div><div class="clock-number" style="--rot: 0deg;">12</div>
+
+                            <!-- Pukul 12 (Makan Siang Sekolah) -->
+                            <div class="hand hand-hour" style="transform: rotate(0deg);"></div>
+                            <div class="hand hand-minute" style="transform: rotate(0deg);"></div>
+                        </div>
+                        <p class="text-xs text-slate-500 mb-1">Makan Siang</p>
+                        <input type="text" id="q3-2" class="input-field text-center h-8 text-sm" placeholder="00.00">
+                        <button onclick="checkTime('q3-2', ['12.00', '12'])" class="mt-1 text-xs text-rose-500 hover:underline">Cek</button>
+                        <div id="feedback-q3-2" class="text-xs"></div>
+                    </div>
+
+                    <!-- Jam 3 -->
+                    <div class="flex flex-col items-center">
+                        <div class="clock mb-2">
+                            <div class="clock-center"></div>
+                            <!-- Angka Jam -->
+                            <div class="clock-number" style="--rot: 30deg;">1</div><div class="clock-number" style="--rot: 60deg;">2</div><div class="clock-number" style="--rot: 90deg;">3</div>
+                            <div class="clock-number" style="--rot: 120deg;">4</div><div class="clock-number" style="--rot: 150deg;">5</div><div class="clock-number" style="--rot: 180deg;">6</div>
+                            <div class="clock-number" style="--rot: 210deg;">7</div><div class="clock-number" style="--rot: 240deg;">8</div><div class="clock-number" style="--rot: 270deg;">9</div>
+                            <div class="clock-number" style="--rot: 300deg;">10</div><div class="clock-number" style="--rot: 330deg;">11</div><div class="clock-number" style="--rot: 0deg;">12</div>
+
+                            <!-- Pukul 4 -->
+                            <div class="hand hand-hour" style="transform: rotate(120deg);"></div>
+                            <div class="hand hand-minute" style="transform: rotate(0deg);"></div>
+                        </div>
+                        <p class="text-xs text-slate-500 mb-1">Main Sore</p>
+                        <input type="text" id="q3-3" class="input-field text-center h-8 text-sm" placeholder="00.00">
+                        <button onclick="checkTime('q3-3', ['04.00', '4.00', '4', '16.00'])" class="mt-1 text-xs text-rose-500 hover:underline">Cek</button>
+                        <div id="feedback-q3-3" class="text-xs"></div>
+                    </div>
+
+                    <!-- Jam 4 -->
+                    <div class="flex flex-col items-center">
+                        <div class="clock mb-2">
+                            <div class="clock-center"></div>
+                            <!-- Angka Jam -->
+                            <div class="clock-number" style="--rot: 30deg;">1</div><div class="clock-number" style="--rot: 60deg;">2</div><div class="clock-number" style="--rot: 90deg;">3</div>
+                            <div class="clock-number" style="--rot: 120deg;">4</div><div class="clock-number" style="--rot: 150deg;">5</div><div class="clock-number" style="--rot: 180deg;">6</div>
+                            <div class="clock-number" style="--rot: 210deg;">7</div><div class="clock-number" style="--rot: 240deg;">8</div><div class="clock-number" style="--rot: 270deg;">9</div>
+                            <div class="clock-number" style="--rot: 300deg;">10</div><div class="clock-number" style="--rot: 330deg;">11</div><div class="clock-number" style="--rot: 0deg;">12</div>
+
+                            <!-- Pukul 9 -->
+                            <div class="hand hand-hour" style="transform: rotate(270deg);"></div>
+                            <div class="hand hand-minute" style="transform: rotate(0deg);"></div>
+                        </div>
+                        <p class="text-xs text-slate-500 mb-1">Tidur Malam</p>
+                        <input type="text" id="q3-4" class="input-field text-center h-8 text-sm" placeholder="00.00">
+                        <button onclick="checkTime('q3-4', ['09.00', '9.00', '9', '21.00'])" class="mt-1 text-xs text-rose-500 hover:underline">Cek</button>
+                        <div id="feedback-q3-4" class="text-xs"></div>
+                    </div>
+                </div>
+
+                <!-- Soal Durasi -->
+                <div class="bg-rose-50 rounded-xl p-4">
+                    <p class="font-bold text-slate-700 mb-3 text-center">Pilih kegiatan yang LEBIH LAMA!</p>
+                    <div class="space-y-3">
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="checkDuration(this, false)" class="btn-option text-center text-sm">💇 Menyisir Rambut</button>
+                            <button onclick="checkDuration(this, true)" class="btn-option text-center text-sm">🚿 Mandi</button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="checkDuration(this, true)" class="btn-option text-center text-sm">😴 Tidur Malam</button>
+                            <button onclick="checkDuration(this, false)" class="btn-option text-center text-sm">🦷 Menyikat Gigi</button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="checkDuration(this, true)" class="btn-option text-center text-sm">🏫 Belajar di Sekolah</button>
+                            <button onclick="checkDuration(this, false)" class="btn-option text-center text-sm">🍱 Makan Siang</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- AI FEATURE SECTION -->
+        <section id="ai-zone" class="mb-20">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="bg-violet-500 text-white w-10 h-10 rounded-full flex items-center justify-center font-bold shadow-md">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-slate-700 drop-shadow-sm">Zona Spesial: Sahabat AI</h2>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-6">
+                <!-- Feature 1: Chatbot -->
+                <div class="card p-6 border-t-4 border-violet-500">
+                    <h3 class="text-lg font-bold text-violet-600 mb-3">
+                        <i class="fa-solid fa-comments mr-2"></i>Tanya Sahabat Amanah
+                    </h3>
+                    <p class="text-sm text-slate-500 mb-4">Bingung pelajaran? Atau mau tanya tentang kejujuran? Tanya di sini yuk!</p>
+                    
+                    <div id="chat-container" class="bg-slate-50 rounded-xl p-4 h-64 overflow-y-auto mb-4 border border-slate-200">
+                        <div class="ai-message bot">
+                            Assalamu'alaikum! Aku Sahabat Amanah AI. Ada yang bisa aku bantu tentang pelajaran hari ini? 😊
+                        </div>
+                    </div>
+                    
+                    <div class="flex gap-2">
+                        <input type="text" id="ai-chat-input" class="input-field text-sm" placeholder="Ketik pertanyaanmu..." onkeypress="if(event.key === 'Enter') sendAIChat()">
+                        <button onclick="sendAIChat()" class="bg-violet-500 text-white px-4 py-2 rounded-lg hover:bg-violet-600 transition-colors">
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Feature 2: Question Generator -->
+                <div class="card p-6 border-t-4 border-violet-500 flex flex-col">
+                    <h3 class="text-lg font-bold text-violet-600 mb-3">
+                        <i class="fa-solid fa-circle-question mr-2"></i>Generator Soal Ajaib
+                    </h3>
+                    <p class="text-sm text-slate-500 mb-4">Mau latihan lagi? Klik tombol di bawah untuk membuat soal cerita baru secara otomatis!</p>
+                    
+                    <div id="generated-question-area" class="flex-1 bg-violet-50 rounded-xl p-4 border border-violet-100 mb-4 hidden">
+                        <p class="font-bold text-slate-700 mb-2">✨ Soal Cerita Baru:</p>
+                        <p id="ai-question-text" class="text-slate-600 text-sm mb-4 leading-relaxed"></p>
+                        
+                        <button onclick="toggleAnswer()" class="text-xs text-violet-600 font-bold underline mb-2">Lihat Kunci Jawaban</button>
+                        <p id="ai-answer-text" class="text-green-600 text-sm font-medium hidden bg-green-50 p-2 rounded"></p>
+                    </div>
+                    
+                    <div id="loading-question" class="hidden text-center py-8">
+                        <i class="fa-solid fa-spinner fa-spin text-3xl text-violet-400"></i>
+                        <p class="text-xs text-slate-500 mt-2">Sedang meracik soal...</p>
+                    </div>
+
+                    <button onclick="generateAIQuestion()" class="btn-ai w-full mt-auto">
+                        ✨ Buat Soal Cerita Baru ✨
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Final Button -->
+        <div class="text-center pb-8">
+            <button onclick="finalCheck()" class="btn-primary text-xl shadow-xl">
+                <i class="fa-solid fa-flag-checkered mr-2"></i> Selesai Mengerjakan
+            </button>
+        </div>
+
+        <!-- Footer Note -->
+        <div class="flex justify-end pb-8">
+            <div class="bg-yellow-100 text-yellow-800 px-4 py-2 rounded-tl-xl rounded-br-xl text-sm font-medium italic shadow-sm border border-yellow-200">
+                Edited by Miss Nofita_SDIT Uways Al Qarny
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Modal Success -->
+    <div id="modal-success" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl p-8 max-w-md text-center shadow-2xl animate-bounce-in">
+            <div class="text-6xl mb-4">🏆</div>
+            <h2 class="text-2xl font-bold text-slate-800 mb-2">Alhamdulillah!</h2>
+            <p class="text-slate-600 mb-6">Kamu telah menyelesaikan misi menimbang dengan jujur dan menjaga waktu. Kamu hebat!</p>
+            <button onclick="closeModal()" class="bg-green-500 text-white px-6 py-2 rounded-full font-bold hover:bg-green-600">Lanjut Petualangan</button>
+        </div>
+    </div>
+
+    <script>
+        // --- EXISTING GAME LOGIC ---
+
+        function showFeedback(elementId, isCorrect, message) {
+            const feedbackEl = document.getElementById('feedback-' + elementId);
+            const inputEl = document.getElementById(elementId);
+            
+            if (isCorrect) {
+                feedbackEl.innerHTML = `<i class="fa-solid fa-check-circle"></i> ${message || "Masya Allah, Benar!"}`;
+                feedbackEl.className = "feedback-correct text-xs";
+                if(inputEl) inputEl.style.borderColor = "#16a34a";
+            } else {
+                feedbackEl.innerHTML = `<i class="fa-solid fa-xmark-circle"></i> ${message || "Coba lagi ya!"}`;
+                feedbackEl.className = "feedback-wrong text-xs";
+                if(inputEl) inputEl.style.borderColor = "#dc2626";
+            }
+        }
+
+        function checkSelect(id, correctVal) {
+            const el = document.getElementById(id);
+            const val = el.value;
+            if (!val) return; 
+
+            if (val === correctVal) {
+                showFeedback(id, true);
+            } else {
+                showFeedback(id, false, "Kurang tepat, perhatikan gambarnya.");
+            }
+        }
+
+        function checkInput(id, correctVal) {
+            const el = document.getElementById(id);
+            const val = el.value.trim();
+            
+            if (val === correctVal) {
+                showFeedback(id, true);
+            } else {
+                showFeedback(id, false, "Hitung lagi nol-nya ya.");
+            }
+        }
+
+        function checkTime(id, correctAnswers) {
+            const el = document.getElementById(id);
+            let val = el.value.trim().toLowerCase();
+            
+            if (correctAnswers.includes(val)) {
+                showFeedback(id, true);
+            } else {
+                showFeedback(id, false, "Perhatikan jarum pendeknya.");
+            }
+        }
+
+        function checkDuration(btn, isCorrect) {
+            const parent = btn.parentElement;
+            const buttons = parent.querySelectorAll('button');
+            buttons.forEach(b => {
+                b.className = "btn-option text-center text-sm";
+                b.innerHTML = b.innerText; 
+            });
+
+            if (isCorrect) {
+                btn.className = "btn-option text-center text-sm bg-green-100 border-green-500 text-green-700";
+                btn.innerHTML += ' <i class="fa-solid fa-check"></i>';
+            } else {
+                btn.className = "btn-option text-center text-sm bg-red-100 border-red-500 text-red-700";
+                btn.innerHTML += ' <i class="fa-solid fa-xmark"></i>';
+            }
+        }
+
+        function finalCheck() {
+            const correctCount = document.querySelectorAll('.feedback-correct').length;
+            const correctButtons = document.querySelectorAll('.btn-option.bg-green-100').length;
+            const totalScore = correctCount + correctButtons;
+
+            if (totalScore >= 5) {
+                document.getElementById('modal-success').classList.remove('hidden');
+            } else {
+                alert("Kamu sudah berusaha! Tapi masih ada beberapa misi yang belum selesai. Ayo coba lengkapi lagi!");
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('modal-success').classList.add('hidden');
+        }
+
+        // --- GEMINI API INTEGRATION ---
+        
+        const apiKey = "AIzaSyDVU9cYD9CQdf7ay42CDdObnuT_QnwLWB8"; // Will be populated by the environment
+
+        async function callGeminiAPI(promptText) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            
+            const payload = {
+                contents: [{
+                    parts: [{ text: promptText }]
+                }]
+            };
+
+            // Simple exponential backoff retry logic
+            const delays = [1000, 2000, 4000];
+            for (let i = 0; i < delays.length + 1; i++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        if (response.status === 429 && i < delays.length) {
+                            await new Promise(resolve => setTimeout(resolve, delays[i]));
+                            continue;
+                        }
+                        throw new Error(`API Error: ${response.status}`);
+                    }
+
+                    const data = await response.json();
+                    return data.candidates?.[0]?.content?.parts?.[0]?.text || "Maaf, aku sedang istirahat sebentar.";
+                } catch (error) {
+                    if (i === delays.length) return "Maaf, koneksi sedang gangguan. Coba lagi nanti ya!";
+                    await new Promise(resolve => setTimeout(resolve, delays[i]));
+                }
+            }
+        }
+
+        // Feature 1: Chat Logic
+        async function sendAIChat() {
+            const input = document.getElementById('ai-chat-input');
+            const container = document.getElementById('chat-container');
+            const message = input.value.trim();
+            
+            if (!message) return;
+
+            // Add User Message
+            container.innerHTML += `<div class="ai-message user">${message}</div>`;
+            input.value = '';
+            container.scrollTop = container.scrollHeight;
+
+            // Add Loading
+            const loadingId = 'loading-' + Date.now();
+            container.innerHTML += `<div id="${loadingId}" class="ai-message bot loading-dots">Sedang mengetik</div>`;
+            container.scrollTop = container.scrollHeight;
+
+            // System prompt
+            const systemPrompt = `Kamu adalah 'Sahabat Amanah', asisten belajar matematika dan akhlak Islam untuk anak SD. 
+            Jawablah dengan bahasa Indonesia yang ceria, ramah, dan sederhana. 
+            Topik saat ini adalah: Menimbang Berat Benda (Satuan Baku/Tidak Baku), Membaca Jam, Kejujuran, dan Disiplin.
+            Gunakan emoji. Jangan terlalu panjang.
+            Pertanyaan anak: "${message}"`;
+
+            const reply = await callGeminiAPI(systemPrompt);
+
+            // Remove loading and add Bot Message
+            document.getElementById(loadingId).remove();
+            container.innerHTML += `<div class="ai-message bot">${markedParse(reply)}</div>`;
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // Feature 2: Question Generator Logic
+        async function generateAIQuestion() {
+            const displayArea = document.getElementById('generated-question-area');
+            const loadingArea = document.getElementById('loading-question');
+            const questionText = document.getElementById('ai-question-text');
+            const answerText = document.getElementById('ai-answer-text');
+
+            displayArea.classList.add('hidden');
+            loadingArea.classList.remove('hidden');
+
+            const prompt = `Buatkan SATU soal cerita matematika sederhana untuk anak SD kelas 2. 
+            Topiknya pilih acak antara: "Perbandingan Berat Benda (lebih berat/ringan)" ATAU "Konversi satuan berat (kg/ons)" ATAU "Durasi Waktu".
+            Gunakan nama islami (misal: Ahmad, Fatimah).
+            Format output WAJIB seperti ini (pisahkan dengan tanda | ):
+            SOAL|JAWABAN
+            Contoh: Ibu membeli 2 kg jeruk. Berapa ons jeruk ibu?|20 ons
+            Jangan pakai markdown bold/italic.`;
+
+            const rawResult = await callGeminiAPI(prompt);
+            
+            loadingArea.classList.add('hidden');
+            displayArea.classList.remove('hidden');
+
+            // Simple parse based on delimiter
+            let parts = rawResult.split('|');
+            if (parts.length < 2) {
+                // Fallback parsing if AI gets creative
+                questionText.innerText = rawResult;
+                answerText.innerText = "Coba kerjakan sendiri dulu ya!";
+            } else {
+                questionText.innerText = parts[0].replace('SOAL', '').trim();
+                answerText.innerText = parts[1].replace('JAWABAN', '').trim();
+            }
+            
+            // Hide answer initially
+            answerText.classList.add('hidden');
+        }
+
+        function toggleAnswer() {
+            const ans = document.getElementById('ai-answer-text');
+            ans.classList.toggle('hidden');
+        }
+
+        // Simple Markdown-ish parser for chat
+        function markedParse(text) {
+            return text
+                .replace(/\*\*(.*?)\*\*/g, '<b>$1</b>') // Bold
+                .replace(/\*(.*?)\*/g, '<i>$1</i>') // Italic
+                .replace(/\n/g, '<br>');
+        }
+
+    </script>
+</body>
+</html>

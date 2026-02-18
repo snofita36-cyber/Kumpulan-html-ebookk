@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Adventure: Guardians of Amanah - Episode 1 (Interactive)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background-color: #f0f9ff;
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23bae6fd' fill-opacity='0.4'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+        .wood-pattern {
+            background-color: #d97706;
+            background-image: repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(0,0,0,0.05) 10px, rgba(0,0,0,0.05) 20px);
+            border: 4px solid #92400e;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3), 0 4px 6px -2px rgba(0, 0, 0, 0.1);
+        }
+        .character-card {
+            transition: transform 0.3s ease;
+        }
+        .character-card:hover {
+            transform: translateY(-5px);
+        }
+        .hadith-box {
+            background-color: #ecfccb;
+            border-left: 5px solid #84cc16;
+        }
+        .fraction-circle {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 2px solid #333;
+            margin: 0 auto;
+            position: relative;
+            background-color: white;
+        }
+        .half { background: conic-gradient(#3b82f6 0% 50%, white 50% 100%); }
+        .third { background: conic-gradient(#ef4444 0% 33.33%, white 33.33% 100%); }
+        .quarter { background: conic-gradient(#10b981 0% 25%, white 25% 100%); }
+        
+        .btn-game {
+            background: linear-gradient(to bottom, #3b82f6, #2563eb);
+            border-bottom: 4px solid #1e40af;
+            transition: all 0.1s;
+        }
+        .btn-game:active {
+            transform: translateY(2px);
+            border-bottom: 0px solid #1e40af;
+            margin-top: 4px;
+        }
+
+        /* Interactive Elements Styles */
+        .clickable-part {
+            transition: background-color 0.3s;
+            cursor: pointer;
+        }
+        .clickable-part:hover {
+            opacity: 0.8;
+        }
+        .selected-blue { background-color: #3b82f6 !important; }
+        .selected-green { background-color: #10b981 !important; }
+
+        .feedback-msg {
+            font-size: 0.85rem;
+            margin-top: 5px;
+            font-weight: bold;
+            display: none;
+        }
+        .feedback-correct { color: #16a34a; display: block; }
+        .feedback-wrong { color: #dc2626; display: block; }
+
+        /* Chat Widget Styles */
+        .chat-widget-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            background-color: #10b981;
+            border-radius: 50%;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 1000;
+            transition: transform 0.2s;
+            border: 3px solid white;
+        }
+        .chat-widget-btn:hover {
+            transform: scale(1.1);
+        }
+        .chat-window {
+            position: fixed;
+            bottom: 90px;
+            right: 20px;
+            width: 320px;
+            height: 400px;
+            background-color: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            z-index: 1000;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            border: 2px solid #10b981;
+        }
+        .chat-header {
+            background-color: #10b981;
+            color: white;
+            padding: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+        }
+        .chat-body {
+            flex: 1;
+            padding: 12px;
+            overflow-y: auto;
+            background-color: #f9f9f9;
+            font-size: 0.9rem;
+        }
+        .chat-footer {
+            padding: 10px;
+            border-top: 1px solid #eee;
+            background: white;
+            display: flex;
+            gap: 5px;
+        }
+        .chat-message {
+            margin-bottom: 10px;
+            padding: 8px 12px;
+            border-radius: 12px;
+            max-width: 80%;
+            word-wrap: break-word;
+        }
+        .user-msg {
+            background-color: #dbeafe;
+            color: #1e40af;
+            margin-left: auto;
+            border-bottom-right-radius: 2px;
+        }
+        .bot-msg {
+            background-color: #ecfdf5;
+            color: #065f46;
+            margin-right: auto;
+            border-bottom-left-radius: 2px;
+            border: 1px solid #a7f3d0;
+        }
+        .typing-indicator::after {
+            content: '...';
+            animation: typing 1s infinite;
+        }
+        @keyframes typing {
+            0% { content: '.'; }
+            33% { content: '..'; }
+            66% { content: '...'; }
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <!-- Header / Game Title -->
+    <header class="bg-blue-600 text-white p-6 text-center shadow-lg border-b-4 border-blue-800 relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-full opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
+        <h1 class="text-3xl md:text-5xl font-bold mb-2 drop-shadow-md">Math Adventure</h1>
+        <h2 class="text-xl md:text-2xl text-yellow-300 font-semibold">Guardians of Amanah</h2>
+    </header>
+
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+
+        <!-- Intro Characters -->
+        <section class="mb-12">
+            <div class="wood-pattern rounded-2xl p-6 md:p-8 text-white relative">
+                <div class="absolute -top-5 left-1/2 transform -translate-x-1/2 bg-yellow-400 text-yellow-900 px-6 py-2 rounded-full font-bold border-2 border-yellow-600 shadow-md">
+                    Pilih Karaktermu
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
+                    <!-- Uways -->
+                    <div class="character-card bg-white text-gray-800 rounded-xl p-4 text-center border-b-4 border-gray-300">
+                        <div class="text-6xl mb-2">👦🏻</div>
+                        <h3 class="text-xl font-bold text-blue-600">Uways</h3>
+                        <p class="text-sm text-gray-500">Cerdas & Jujur</p>
+                    </div>
+                    <!-- Uwaysah -->
+                    <div class="character-card bg-white text-gray-800 rounded-xl p-4 text-center border-b-4 border-gray-300">
+                        <div class="text-6xl mb-2">👧🏻</div>
+                        <h3 class="text-xl font-bold text-pink-500">Uwaysah</h3>
+                        <p class="text-sm text-gray-500">Teliti & Sabar</p>
+                    </div>
+                    <!-- Robot Amanah -->
+                    <div class="character-card bg-white text-gray-800 rounded-xl p-4 text-center border-b-4 border-gray-300 cursor-pointer hover:bg-green-50" onclick="toggleChat()">
+                        <div class="text-6xl mb-2">🤖</div>
+                        <h3 class="text-xl font-bold text-green-600">Robot Amanah</h3>
+                        <p class="text-sm text-gray-500">Pemandu Misi (Klik Aku!)</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Episode Intro -->
+        <div class="text-center mb-10">
+            <span class="bg-purple-100 text-purple-700 px-4 py-1 rounded-full text-sm font-bold uppercase tracking-wider">Episode 1</span>
+            <h2 class="text-4xl font-bold text-purple-800 mt-2">Dunia Pecahan Ajaib</h2>
+            <p class="text-lg text-gray-600 mt-2">"Belajar matematika, belajar menjadi adil."</p>
+        </div>
+
+        <!-- Level 1 Content -->
+        <main class="space-y-8">
+            
+            <!-- Target Level -->
+            <div class="bg-white rounded-2xl shadow-xl overflow-hidden border-2 border-gray-100">
+                <div class="bg-blue-500 text-white p-4 flex items-center">
+                    <span class="text-3xl mr-3">🎯</span>
+                    <div>
+                        <h3 class="text-xl font-bold">Level 1: Berbagi dengan Adil</h3>
+                        <p class="text-blue-100 text-sm">Bab I: Pecahan</p>
+                    </div>
+                </div>
+
+                <div class="p-6 md:p-10 space-y-8">
+                    <!-- Intro Material (Same as before) -->
+                    <div class="prose max-w-none">
+                        <p class="text-lg">
+                            Hari ini kita akan belajar matematika tentang <strong>Pecahan</strong>. Belajar pecahan itu sama dengan belajar menjadi anak yang <strong>adil</strong> dan suka berbagi.
+                        </p>
+                        <div class="hadith-box p-4 rounded-lg my-4 italic text-gray-700">
+                            <strong>Rasulullah SAW bersabda:</strong><br>
+                            "Sesungguhnya Allah menyukai orang-orang yang berlaku adil."
+                        </div>
+                    </div>
+
+                    <hr class="border-gray-200">
+
+                    <!-- Material Sections (Simplified for brevity as they are static) -->
+                    <section>
+                        <h3 class="text-2xl font-bold text-blue-600 mb-4 flex items-center">
+                            <span class="bg-blue-100 text-blue-600 rounded-full w-8 h-8 flex items-center justify-center text-sm mr-2">1</span>
+                            Belajar Ikhlas dengan "Setengah" (1/2)
+                        </h3>
+                        <div class="flex flex-col md:flex-row gap-6 items-center bg-blue-50 p-4 rounded-xl">
+                            <div class="flex-1">
+                                <p>Satu benda dibagi menjadi 2 sama besar.</p>
+                            </div>
+                            <div class="fraction-circle half"></div>
+                        </div>
+                    </section>
+
+                    <section>
+                        <h3 class="text-2xl font-bold text-red-500 mb-4 flex items-center">
+                            <span class="bg-red-100 text-red-500 rounded-full w-8 h-8 flex items-center justify-center text-sm mr-2">2</span>
+                            Adab Makan dan "Sepertiga" (1/3)
+                        </h3>
+                        <div class="flex flex-col md:flex-row gap-6 items-center bg-red-50 p-4 rounded-xl">
+                            <div class="fraction-circle third"></div>
+                            <div class="flex-1">
+                                <p>Satu benda dibagi menjadi 3 sama besar. Ingat hadits: 1/3 Makanan, 1/3 Minuman, 1/3 Udara.</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section>
+                        <h3 class="text-2xl font-bold text-green-600 mb-4 flex items-center">
+                            <span class="bg-green-100 text-green-600 rounded-full w-8 h-8 flex items-center justify-center text-sm mr-2">3</span>
+                            Berbagi dengan "Seperempat" (1/4)
+                        </h3>
+                        <div class="flex flex-col md:flex-row gap-6 items-center bg-green-50 p-4 rounded-xl">
+                            <div class="flex-1">
+                                <p>Satu benda dibagi menjadi 4 sama besar.</p>
+                            </div>
+                            <div class="fraction-circle quarter"></div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+            <!-- Challenge Section / Tantangan -->
+            <section class="wood-pattern rounded-2xl p-2 md:p-4 text-white">
+                <div class="bg-white text-gray-800 rounded-xl p-6 md:p-8 shadow-inner">
+                    <div class="text-center mb-8">
+                        <h2 class="text-3xl font-bold text-red-600 uppercase tracking-widest">🎮 Tantangan Misi</h2>
+                        <p class="text-gray-500">Selesaikan soal ini untuk lanjut ke level berikutnya!</p>
+                    </div>
+
+                    <!-- AI Feature -->
+                    <div class="mb-8 p-4 bg-yellow-50 rounded-xl border-2 border-yellow-300">
+                        <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+                            <div>
+                                <h3 class="font-bold text-yellow-800 text-lg">✨ Butuh Tantangan Tambahan?</h3>
+                                <p class="text-sm text-gray-600">Minta Robot Amanah membuatkan soal cerita ajaib!</p>
+                            </div>
+                            <button id="generate-btn" onclick="generateMission()" class="bg-gradient-to-r from-yellow-400 to-orange-500 text-white font-bold py-2 px-6 rounded-full shadow hover:scale-105 transition flex items-center gap-2">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> Minta Misi
+                            </button>
+                        </div>
+                        <div id="ai-mission-container" class="hidden mt-4 bg-white p-4 rounded-lg border border-yellow-200">
+                            <div id="ai-mission-content" class="text-gray-800 italic mb-2"></div>
+                            <button onclick="toggleAnswer()" class="text-xs text-blue-500 underline cursor-pointer">Lihat Kunci Jawaban</button>
+                            <div id="ai-mission-answer" class="hidden text-xs font-bold text-green-600 mt-1"></div>
+                        </div>
+                    </div>
+
+                    <!-- Part 1: Visual Interactive -->
+                    <div class="mb-8">
+                        <h3 class="text-lg font-bold bg-gray-200 inline-block px-3 py-1 rounded text-gray-700 mb-4">Bagian I: Latihan Konsep (Klik Gambar!)</h3>
+                        
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <!-- Soal 1 -->
+                            <div class="border-2 border-dashed border-gray-300 p-4 rounded text-center">
+                                <p class="font-bold mb-2">1. Warnailah 1/2 Lingkaran</p>
+                                <div class="flex justify-center mb-2">
+                                    <div class="w-20 h-20 rounded-full border-2 border-black bg-white flex overflow-hidden">
+                                        <div class="w-1/2 h-full border-r border-black clickable-part bg-white" onclick="toggleColor(this, 'blue', 'q1')"></div>
+                                        <div class="w-1/2 h-full clickable-part bg-white" onclick="toggleColor(this, 'blue', 'q1')"></div>
+                                    </div>
+                                </div>
+                                <p class="text-xs text-gray-500 mb-2">(Klik salah satu bagian agar menjadi biru)</p>
+                                <div id="feedback-q1" class="feedback-msg"></div>
+                            </div>
+                            
+                            <!-- Soal 2 -->
+                            <div class="border-2 border-dashed border-gray-300 p-4 rounded text-center">
+                                <p class="font-bold mb-2">2. Warnailah 1/4 Kotak</p>
+                                <div class="flex justify-center mb-2">
+                                    <div class="w-20 h-20 border-2 border-black bg-white grid grid-cols-2 grid-rows-2">
+                                        <div class="border border-black clickable-part bg-white" onclick="toggleColor(this, 'green', 'q2')"></div>
+                                        <div class="border border-black clickable-part bg-white" onclick="toggleColor(this, 'green', 'q2')"></div>
+                                        <div class="border border-black clickable-part bg-white" onclick="toggleColor(this, 'green', 'q2')"></div>
+                                        <div class="border border-black clickable-part bg-white" onclick="toggleColor(this, 'green', 'q2')"></div>
+                                    </div>
+                                </div>
+                                <p class="text-xs text-gray-500 mb-2">(Klik 1 kotak saja agar menjadi hijau)</p>
+                                <div id="feedback-q2" class="feedback-msg"></div>
+                            </div>
+                        </div>
+
+                        <!-- Soal Isian Interactive -->
+                        <div class="space-y-6 mt-6">
+                            <!-- Soal 3 -->
+                            <div class="bg-gray-50 p-4 rounded-lg">
+                                <p class="font-medium">3. Uwaysah memotong roti menjadi 2 bagian sama besar. Setiap teman mendapat pecahan...</p>
+                                <div class="flex gap-2 mt-2">
+                                    <input type="text" id="q3" placeholder="Jawab (misal: 1/2)" class="flex-1 p-2 border rounded focus:border-blue-500 outline-none">
+                                    <button onclick="checkTextAnswer('q3', ['1/2', 'setengah', 'satu perdua', 'seperdua'])" class="bg-blue-500 text-white px-4 rounded hover:bg-blue-600">Cek</button>
+                                </div>
+                                <div id="feedback-q3" class="feedback-msg"></div>
+                            </div>
+                            
+                            <!-- Soal 4 -->
+                            <div class="bg-gray-50 p-4 rounded-lg">
+                                <p class="font-medium">4. Uways membagi perut jadi 3. Bagian makanan bernilai pecahan...</p>
+                                <div class="flex gap-2 mt-2">
+                                    <input type="text" id="q4" placeholder="Jawab (misal: 1/3)" class="flex-1 p-2 border rounded focus:border-blue-500 outline-none">
+                                    <button onclick="checkTextAnswer('q4', ['1/3', 'sepertiga'])" class="bg-blue-500 text-white px-4 rounded hover:bg-blue-600">Cek</button>
+                                </div>
+                                <div id="feedback-q4" class="feedback-msg"></div>
+                            </div>
+
+                            <!-- Soal 5 -->
+                            <div class="bg-gray-50 p-4 rounded-lg">
+                                <p class="font-medium">5. Agar disebut pecahan, ukuran potongan harus...</p>
+                                <div class="flex gap-2 mt-2">
+                                    <select id="q5" class="flex-1 p-2 border rounded focus:border-blue-500 outline-none">
+                                        <option value="">-- Pilih Jawaban --</option>
+                                        <option value="Sama Besar">Sama Besar</option>
+                                        <option value="Berbeda">Berbeda</option>
+                                    </select>
+                                    <button onclick="checkTextAnswer('q5', ['Sama Besar'])" class="bg-blue-500 text-white px-4 rounded hover:bg-blue-600">Cek</button>
+                                </div>
+                                <div id="feedback-q5" class="feedback-msg"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Part 2 -->
+                    <div>
+                        <h3 class="text-lg font-bold bg-gray-200 inline-block px-3 py-1 rounded text-gray-700 mb-4">Bagian II: Soal Cerita Islami</h3>
+                        <div class="space-y-4">
+                            <!-- Soal 6 -->
+                            <div class="bg-blue-50 p-4 rounded-lg border-l-4 border-blue-400">
+                                <p class="font-medium text-sm">6. Saat berbuka puasa, Uways punya 1 buah apel. Uways memotong apel menjadi 4 bagian sama besar untuk Ayah, Ibu, Uways, dan Adik. Berapa nilai pecahan apel yang dimakan Adik?</p>
+                                <div class="flex gap-2 mt-2">
+                                    <input type="text" id="q6" class="flex-1 p-2 bg-white border rounded">
+                                    <button onclick="checkTextAnswer('q6', ['1/4', 'seperempat'])" class="bg-blue-500 text-white px-3 rounded">Cek</button>
+                                </div>
+                                <div id="feedback-q6" class="feedback-msg"></div>
+                            </div>
+                            <!-- Soal 7 -->
+                            <div class="bg-blue-50 p-4 rounded-lg border-l-4 border-blue-400">
+                                <p class="font-medium text-sm">7. Uwaysah punya sebuah kue cokelat. Ia memotongnya menjadi 2 bagian sama besar. Satu bagian dimakan sendiri, satu bagian lagi diberikan kepada teman baiknya. Berapa bagian yang didapatkan teman Uwaysah?</p>
+                                <div class="flex gap-2 mt-2">
+                                    <input type="text" id="q7" class="flex-1 p-2 bg-white border rounded">
+                                    <button onclick="checkTextAnswer('q7', ['1/2', 'setengah'])" class="bg-blue-500 text-white px-3 rounded">Cek</button>
+                                </div>
+                                <div id="feedback-q7" class="feedback-msg"></div>
+                            </div>
+                            <!-- Soal 8 -->
+                            <div class="bg-blue-50 p-4 rounded-lg border-l-4 border-blue-400">
+                                <p class="font-medium text-sm">8. Di lemari masjid ada 10 sarung. Penjaga masjid menumpuknya menjadi 2 tumpukan sama tinggi. Berapa banyak sarung dalam satu tumpukan?</p>
+                                <div class="flex gap-2 mt-2">
+                                    <input type="number" id="q8" class="flex-1 p-2 bg-white border rounded">
+                                    <button onclick="checkTextAnswer('q8', ['5'])" class="bg-blue-500 text-white px-3 rounded">Cek</button>
+                                </div>
+                                <div id="feedback-q8" class="feedback-msg"></div>
+                            </div>
+                            <!-- Soal 9 -->
+                            <div class="bg-blue-50 p-4 rounded-lg border-l-4 border-blue-400">
+                                <p class="font-medium text-sm">9. Saat berbuka puasa, Uways memiliki 8 butir kurma. Uways memberikan setengah (1/2) bagiannya kepada Uwaysah. Berapa butir kurma yang diterima Uwaysah?</p>
+                                <div class="flex gap-2 mt-2">
+                                    <input type="number" id="q9" class="flex-1 p-2 bg-white border rounded">
+                                    <button onclick="checkTextAnswer('q9', ['4'])" class="bg-blue-500 text-white px-3 rounded">Cek</button>
+                                </div>
+                                <div id="feedback-q9" class="feedback-msg"></div>
+                            </div>
+                            <!-- Soal 10 -->
+                            <div class="bg-blue-50 p-4 rounded-lg border-l-4 border-blue-400">
+                                <p class="font-medium text-sm">10. Uwaysah punya 4 keping uang logam. Ia ingin menyedekahkan setengah (1/2) dari uangnya ke kotak amal. Berapa keping uang yang disedekahkan?</p>
+                                <div class="flex gap-2 mt-2">
+                                    <input type="number" id="q10" class="flex-1 p-2 bg-white border rounded">
+                                    <button onclick="checkTextAnswer('q10', ['2'])" class="bg-blue-500 text-white px-3 rounded">Cek</button>
+                                </div>
+                                <div id="feedback-q10" class="feedback-msg"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-8 text-center">
+                        <button onclick="finalCheck()" class="btn-game text-white font-bold py-3 px-8 rounded-full text-lg shadow-lg">
+                            ✅ Selesai Mengerjakan
+                        </button>
+                    </div>
+
+                </div>
+            </section>
+
+            <footer class="bg-yellow-100 rounded-xl p-6 text-center border-2 border-yellow-200 shadow-md">
+                <h3 class="text-xl font-bold text-yellow-800 mb-2">🌟 RENUNGAN KECIL</h3>
+                <p class="italic text-gray-700">"Barangsiapa mengerjakan kebaikan seberat dzarrah (biji sawi) pun, niscaya dia akan melihat (balasan)nya."</p>
+            </footer>
+
+            <div class="text-center text-gray-400 text-xs mt-8">
+                &copy; Math Adventure E-Book Series | Powered by Gemini AI ✨<br>
+                Edited by Miss Nofita_SDIT Uways Al Qarny
+            </div>
+        </main>
+    </div>
+
+    <!-- AI Chat Components -->
+    <div class="chat-widget-btn" onclick="toggleChat()" title="Tanya Robot Amanah">
+        <i class="fa-solid fa-robot text-2xl text-white"></i>
+    </div>
+
+    <div class="chat-window" id="chatWindow">
+        <div class="chat-header">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-robot"></i> Robot Amanah
+            </div>
+            <button onclick="toggleChat()" class="text-white hover:text-green-200">
+                <i class="fa-solid fa-times"></i>
+            </button>
+        </div>
+        <div class="chat-body" id="chatBody">
+            <div class="chat-message bot-msg">
+                Assalamu'alaikum! Aku Robot Amanah. Ada yang bisa aku bantu tentang pelajaran pecahan hari ini? 🤖✨
+            </div>
+        </div>
+        <div class="chat-footer">
+            <input type="text" id="chatInput" placeholder="Ketik pertanyaanmu..." class="w-full p-2 border rounded-full text-sm outline-none focus:border-green-500" onkeypress="handleEnter(event)">
+            <button onclick="sendMessage()" class="bg-green-500 text-white p-2 rounded-full w-10 h-10 flex items-center justify-center hover:bg-green-600 transition">
+                <i class="fa-solid fa-paper-plane text-xs"></i>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const apiKey = "AIzaSyDVU9cYD9CQdf7ay42CDdObnuT_QnwLWB8"; // API key will be injected by the environment
+
+        // Toggle Chat Window
+        function toggleChat() {
+            const chatWindow = document.getElementById('chatWindow');
+            if (chatWindow.style.display === 'flex') {
+                chatWindow.style.display = 'none';
+            } else {
+                chatWindow.style.display = 'flex';
+                // Focus on input when opened
+                setTimeout(() => document.getElementById('chatInput').focus(), 100);
+            }
+        }
+
+        function handleEnter(e) {
+            if (e.key === 'Enter') sendMessage();
+        }
+
+        // --- GEMINI API HELPER ---
+        async function callGemini(promptText) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: promptText }] }]
+            };
+
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!response.ok) throw new Error("Gagal");
+                const data = await response.json();
+                return data.candidates[0].content.parts[0].text;
+            } catch (error) {
+                console.error(error);
+                return "Maaf, sinyal Robot Amanah sedang lemah. Coba lagi nanti ya! 🤖📶";
+            }
+        }
+
+        // --- CHAT FEATURE ---
+        async function sendMessage() {
+            const inputEl = document.getElementById('chatInput');
+            const chatBody = document.getElementById('chatBody');
+            const message = inputEl.value.trim();
+            if (!message) return;
+
+            // Add User Message
+            const userDiv = document.createElement('div');
+            userDiv.className = 'chat-message user-msg';
+            userDiv.innerText = message;
+            chatBody.appendChild(userDiv);
+            inputEl.value = '';
+            chatBody.scrollTop = chatBody.scrollHeight;
+
+            // Add Loading
+            const loadingDiv = document.createElement('div');
+            loadingDiv.className = 'chat-message bot-msg typing-indicator';
+            loadingDiv.innerText = 'Mengetik';
+            chatBody.appendChild(loadingDiv);
+            chatBody.scrollTop = chatBody.scrollHeight;
+
+            const contextPrompt = `
+                Kamu adalah 'Robot Amanah', asisten belajar yang ceria, sopan, dan Islami untuk anak SD.
+                Konteks: Sedang belajar matematika pecahan (setengah, sepertiga, seperempat).
+                Pertanyaan anak: "${message}"
+            `;
+
+            const reply = await callGemini(contextPrompt);
+
+            // Remove Loading & Add Bot Message
+            chatBody.removeChild(loadingDiv);
+            const botDiv = document.createElement('div');
+            botDiv.className = 'chat-message bot-msg';
+            botDiv.innerHTML = reply.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>');
+            chatBody.appendChild(botDiv);
+            chatBody.scrollTop = chatBody.scrollHeight;
+        }
+
+        // --- MISSION GENERATOR ---
+        async function generateMission() {
+            const container = document.getElementById('ai-mission-container');
+            const contentDiv = document.getElementById('ai-mission-content');
+            const answerDiv = document.getElementById('ai-mission-answer');
+            const btn = document.getElementById('generate-btn');
+
+            const originalBtnText = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Membuat Misi...';
+            btn.disabled = true;
+            container.classList.add('hidden');
+
+            const prompt = `
+                Buatkan SATU soal cerita matematika singkat untuk anak SD kelas 2-3.
+                Tema: Berbagi (nilai Islami). Materi: Pecahan sederhana.
+                Format: [Soal Cerita] ||| [Jawaban Singkat]
+            `;
+
+            const result = await callGemini(prompt);
+            btn.innerHTML = originalBtnText;
+            btn.disabled = false;
+
+            if (result.includes('|||')) {
+                const parts = result.split('|||');
+                contentDiv.innerText = parts[0].trim();
+                answerDiv.innerText = "Kunci Jawaban: " + parts[1].trim();
+            } else {
+                contentDiv.innerText = result;
+                answerDiv.innerText = "Coba diskusikan dengan gurumu!";
+            }
+            container.classList.remove('hidden');
+            answerDiv.classList.add('hidden');
+        }
+
+        function toggleAnswer() {
+            const answerDiv = document.getElementById('ai-mission-answer');
+            answerDiv.classList.toggle('hidden');
+        }
+
+        // --- INTERACTIVE FEATURES LOGIC ---
+        
+        // 1. Visual Coloring Logic
+        function toggleColor(element, colorClass, questionId) {
+            // Toggle class based on requested color
+            if (colorClass === 'blue') {
+                element.classList.toggle('selected-blue');
+                element.classList.toggle('bg-white');
+            } else if (colorClass === 'green') {
+                element.classList.toggle('selected-green');
+                element.classList.toggle('bg-white');
+            }
+
+            // Check correctness immediately
+            checkVisualAnswer(questionId);
+        }
+
+        function checkVisualAnswer(questionId) {
+            const feedbackEl = document.getElementById(`feedback-${questionId}`);
+            
+            if (questionId === 'q1') {
+                // Logic: Must have exactly 1 part blue (out of 2)
+                const blues = document.querySelectorAll('.selected-blue').length;
+                if (blues === 1) {
+                    feedbackEl.innerHTML = "✅ Benar! Itu adalah setengah (1/2).";
+                    feedbackEl.className = "feedback-msg feedback-correct";
+                } else if (blues === 2) {
+                    feedbackEl.innerHTML = "❌ Itu satu utuh, bukan setengah. Coba kurangi.";
+                    feedbackEl.className = "feedback-msg feedback-wrong";
+                } else {
+                    feedbackEl.innerHTML = "";
+                    feedbackEl.className = "feedback-msg";
+                }
+            } 
+            else if (questionId === 'q2') {
+                // Logic: Must have exactly 1 part green (out of 4)
+                const greens = document.querySelectorAll('.selected-green').length;
+                if (greens === 1) {
+                    feedbackEl.innerHTML = "✅ Benar! Itu adalah seperempat (1/4).";
+                    feedbackEl.className = "feedback-msg feedback-correct";
+                } else if (greens > 1) {
+                    feedbackEl.innerHTML = "❌ Terlalu banyak. Kita hanya butuh 1 dari 4.";
+                    feedbackEl.className = "feedback-msg feedback-wrong";
+                } else {
+                    feedbackEl.innerHTML = "";
+                    feedbackEl.className = "feedback-msg";
+                }
+            }
+        }
+
+        // 2. Text Input Logic
+        function checkTextAnswer(id, correctAnswers) {
+            const input = document.getElementById(id);
+            const feedback = document.getElementById('feedback-' + id);
+            const val = input.value.toLowerCase().trim();
+
+            // Check if val matches any of the correct answers
+            const isCorrect = correctAnswers.some(ans => val === ans.toLowerCase());
+
+            if (isCorrect) {
+                feedback.innerHTML = "✅ Masya Allah, Benar!";
+                feedback.className = "feedback-msg feedback-correct";
+                // Optional: add subtle animation
+                input.style.borderColor = "#16a34a";
+            } else {
+                feedback.innerHTML = "❌ Kurang tepat, ayo coba lagi!";
+                feedback.className = "feedback-msg feedback-wrong";
+                input.style.borderColor = "#dc2626";
+            }
+        }
+
+        function finalCheck() {
+            // Simple check to see if feedbacks are green
+            const corrects = document.querySelectorAll('.feedback-correct').length;
+            if(corrects >= 5) {
+                alert("Alhamdulillah! Kamu sudah mengerjakan banyak soal dengan benar. Kamu siap naik level!");
+            } else {
+                alert("Kamu sudah berusaha! Coba periksa lagi jawaban yang masih salah ya.");
+            }
+        }
+    </script>
+</body>
+</html>

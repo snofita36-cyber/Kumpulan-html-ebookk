@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Episode 4: Kota Data Ceria - Math Adventure</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #fdf2f8 50%, #f0fdf4 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            color: #475569;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* --- BACKGROUND DECORATIONS --- */
+        .decorations-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(40px);
+            opacity: 0.6;
+            animation: floatBlob 20s infinite alternate;
+        }
+
+        .blob-1 { top: -10%; left: -10%; width: 500px; height: 500px; background: #bae6fd; animation-delay: 0s; }
+        .blob-2 { bottom: -10%; right: -10%; width: 400px; height: 400px; background: #fbcfe8; animation-delay: -5s; }
+        .blob-3 { top: 40%; right: 20%; width: 300px; height: 300px; background: #bbf7d0; animation-delay: -10s; }
+        .blob-4 { bottom: 20%; left: 10%; width: 200px; height: 200px; background: #fde047; animation-delay: -15s; }
+
+        @keyframes floatBlob {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(30px, 50px) scale(1.1); }
+        }
+
+        /* Card Styles */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Buttons */
+        .btn-option {
+            transition: all 0.2s;
+            cursor: pointer;
+            border-bottom: 4px solid #e2e8f0;
+        }
+        .btn-option:active {
+            transform: translateY(2px);
+            border-bottom: 0px solid transparent;
+        }
+        .btn-correct {
+            background-color: #4ade80 !important; /* Green */
+            color: white !important;
+            border-color: #22c55e !important;
+        }
+        .btn-wrong {
+            background-color: #f87171 !important; /* Red */
+            color: white !important;
+            border-color: #ef4444 !important;
+        }
+
+        /* TALLY MARKS STYLING (TURUS) */
+        .tally-5 {
+            position: relative;
+            display: inline-block;
+            font-family: monospace;
+            letter-spacing: 2px;
+            margin-right: 6px;
+            font-weight: bold;
+        }
+        
+        /* The diagonal strike */
+        .tally-5::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: -10%;
+            width: 120%;
+            height: 2px;
+            background-color: currentColor;
+            transform: translateY(-50%) rotate(-20deg);
+            opacity: 0.8;
+            border-radius: 10px;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.5); 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #7dd3fc; 
+            border-radius: 5px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #38bdf8; 
+        }
+
+        /* Floating Animation */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        .float-anim {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* Spinner */
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3498db;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* AI Chat Box */
+        .ai-chat-box {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 350px;
+            max-height: 500px;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+        }
+        .chat-messages {
+            height: 300px;
+            overflow-y: auto;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .msg { padding: 8px 12px; border-radius: 15px; max-width: 85%; font-size: 0.9rem; }
+        .msg-ai { background: #f1f5f9; align-self: flex-start; border-bottom-left-radius: 2px; }
+        .msg-user { background: #0ea5e9; color: white; align-self: flex-end; border-bottom-right-radius: 2px; }
+
+        /* Magic Table Styles */
+        .magic-table th, .magic-table td {
+            border: 2px solid #e2e8f0;
+            padding: 8px;
+            text-align: center;
+        }
+        .magic-table th {
+            background-color: #f0f9ff;
+            color: #0369a1;
+        }
+    </style>
+</head>
+<body class="pb-20">
+
+    <!-- Background Decorations -->
+    <div class="decorations-container">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+        <div class="blob blob-4"></div>
+    </div>
+
+    <!-- Navbar / Header -->
+    <div class="w-full bg-white/70 backdrop-blur-md sticky top-0 z-50 border-b-2 border-white/50 shadow-sm">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center text-white text-xl font-bold shadow-lg ring-2 ring-white">
+                    4
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold text-slate-700 leading-tight">Kota Data Ceria</h1>
+                    <p class="text-xs text-slate-500 font-medium">Math Adventure • Level 5</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <div class="hidden md:block bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-sm font-bold border-2 border-yellow-200 shadow-sm">
+                    <i class="fas fa-chart-bar mr-1"></i> Data & Diagram
+                </div>
+                <button onclick="toggleAIChat()" class="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded-full font-bold shadow-md transition-all text-sm">
+                    <i class="fas fa-robot mr-1"></i> Tanya AI
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Container -->
+    <div class="max-w-4xl mx-auto px-4 py-8 space-y-8 relative z-10">
+
+        <!-- Intro Section -->
+        <div class="glass-card p-6 md:p-8 relative overflow-hidden group">
+            <div class="absolute top-0 right-0 w-32 h-32 bg-yellow-200 rounded-full filter blur-3xl opacity-30 -translate-y-1/2 translate-x-1/2 group-hover:opacity-50 transition-opacity"></div>
+            
+            <div class="flex flex-col md:flex-row items-center gap-6">
+                <div class="flex-1">
+                    <h2 class="text-2xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                        <i class="fas fa-star text-yellow-400 float-anim"></i>
+                        BAB IV: DATA DAN DIAGRAM
+                    </h2>
+                    <div class="bg-blue-50/80 p-4 rounded-xl border border-blue-100 mb-4 shadow-sm">
+                        <h3 class="font-bold text-blue-600 mb-2">A. Belajar Data & Diagram: Menghitung Nikmat Allah</h3>
+                        <p class="text-slate-600 text-lg leading-relaxed">
+                            Kali ini kita akan belajar matematika yang seru! Tahukah kalian? Allah menyukai keindahan dan keteraturan. Dengan belajar diagram, kita belajar merapikan informasi agar mudah dibaca dan dipahami.
+                        </p>
+                    </div>
+                </div>
+                <div class="w-full md:w-1/3 flex justify-center">
+                    <img src="https://img.freepik.com/free-vector/data-analysis-illustration-concept_114360-7456.jpg?w=740" alt="Data Illustration" class="w-48 h-auto rounded-xl shadow-md mix-blend-multiply hover:scale-105 transition-transform duration-300">
+                </div>
+            </div>
+
+            <!-- Definition Box -->
+            <div class="mt-6 grid md:grid-cols-2 gap-4">
+                <div class="bg-orange-50/80 p-4 rounded-xl border-l-4 border-orange-400 shadow-sm">
+                    <h4 class="font-bold text-orange-600 text-lg mb-1">📝 Apa itu Data?</h4>
+                    <p class="text-slate-600">Catatan informasi atau fakta yang kita kumpulkan.</p>
+                </div>
+                <div class="bg-purple-50/80 p-4 rounded-xl border-l-4 border-purple-400 shadow-sm">
+                    <h4 class="font-bold text-purple-600 text-lg mb-1">📊 Apa itu Diagram?</h4>
+                    <p class="text-slate-600">Gambar yang menjelaskan data angka agar lebih mudah dilihat.</p>
+                </div>
+            </div>
+
+            <!-- ✨ Fitur Baru: AI Challenge Generator -->
+             <div class="mt-6 p-4 md:p-6 bg-gradient-to-r from-purple-50 to-blue-50 border-2 border-purple-100 rounded-2xl">
+                <h3 class="font-bold text-purple-700 mb-2 flex items-center gap-2">
+                    <i class="fas fa-magic"></i> ✨ Detektif Data AI
+                </h3>
+                <p class="text-sm text-slate-600 mb-4">Ingin tantangan baru? Ketik tema kesukaanmu (misal: "Planet", "Dinosaurus") dan AI akan membuatkan soal!</p>
+                <div class="flex gap-2 mb-4">
+                    <input type="text" id="ai-theme-input" placeholder="Ketik tema di sini..." class="flex-1 px-4 py-2 rounded-lg border-2 border-purple-100 focus:border-purple-300 outline-none bg-white">
+                    <button onclick="generateCustomChallenge()" id="gen-btn" class="bg-purple-500 hover:bg-purple-600 text-white px-6 py-2 rounded-lg font-bold transition-all">
+                        Buat ✨
+                    </button>
+                </div>
+                <div id="ai-challenge-output" class="hidden bg-white p-4 rounded-xl border-2 border-purple-100 shadow-inner">
+                    <!-- AI content here -->
+                </div>
+                <div id="ai-gen-loader" class="hidden text-center py-4">
+                    <div class="loader mr-2"></div> <span class="text-purple-600 font-bold">Menyiapkan tantangan ajaib...</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- NEW FEATURE: Mesin Tabel Ajaib -->
+        <div class="glass-card p-6 md:p-8 border-l-8 border-pink-400">
+            <h2 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                <i class="fas fa-wand-magic-sparkles text-pink-500"></i> Mesin Tabel Ajaib ✨
+            </h2>
+            <p class="mb-4 text-slate-600">Punya cerita tentang benda-benda? Tulis di sini, dan AI akan mengubahnya menjadi tabel data lengkap dengan turus!</p>
+            
+            <div class="bg-pink-50/50 p-4 rounded-2xl border-2 border-pink-100">
+                <textarea id="story-input" class="w-full p-3 rounded-xl border border-pink-200 focus:border-pink-400 outline-none bg-white h-24 resize-none" placeholder="Contoh: Di kebun binatang aku melihat 5 gajah, 3 jerapah, dan 8 monyet..."></textarea>
+                <div class="flex justify-end mt-2">
+                    <button onclick="generateTableFromStory()" id="table-btn" class="bg-pink-500 hover:bg-pink-600 text-white px-6 py-2 rounded-lg font-bold transition-all flex items-center gap-2">
+                        <i class="fas fa-table"></i> Buat Tabel
+                    </button>
+                </div>
+            </div>
+
+            <div id="magic-table-loader" class="hidden text-center py-4">
+                <div class="loader mr-2 border-t-pink-500"></div> <span class="text-pink-600 font-bold">Sedang menyulap data...</span>
+            </div>
+            
+            <div id="magic-table-output" class="hidden mt-4 bg-white p-4 rounded-xl border-2 border-pink-100 shadow-sm overflow-x-auto">
+                <!-- Table Output Here -->
+            </div>
+        </div>
+
+        <!-- Section 2: Turus -->
+        <div class="glass-card p-6 md:p-8">
+            <h2 class="text-xl font-bold text-slate-800 mb-4 border-b-2 border-dashed border-slate-200 pb-2">
+                1. Langkah Pertama: Menggunakan Turus
+            </h2>
+            <p class="mb-4 text-slate-600">
+                Sebelum membuat gambar, kita belajar menghitung menggunakan <b>Turus</b>. Untuk angka 5, kita membuat 4 garis tegak lalu mencoretnya miring. Ini melatih kita untuk <b>Jujur dan Teliti</b>.
+            </p>
+
+            <!-- Turus Demo -->
+            <div class="flex flex-wrap justify-center gap-4 mb-8">
+                <div class="bg-white px-4 py-2 rounded-lg shadow-sm border border-slate-200 text-center hover:scale-105 transition-transform">
+                    <div class="text-2xl font-mono font-bold text-blue-500">|</div>
+                    <div class="text-xs font-bold text-slate-400">1</div>
+                </div>
+                <div class="bg-white px-4 py-2 rounded-lg shadow-sm border border-slate-200 text-center hover:scale-105 transition-transform">
+                    <div class="text-2xl font-mono font-bold text-blue-500">||</div>
+                    <div class="text-xs font-bold text-slate-400">2</div>
+                </div>
+                <div class="bg-white px-4 py-2 rounded-lg shadow-sm border border-slate-200 text-center hover:scale-105 transition-transform">
+                    <div class="text-2xl font-mono font-bold text-blue-500">|||</div>
+                    <div class="text-xs font-bold text-slate-400">3</div>
+                </div>
+                <div class="bg-white px-4 py-2 rounded-lg shadow-sm border border-slate-200 text-center hover:scale-105 transition-transform">
+                    <div class="text-2xl font-mono font-bold text-blue-500">||||</div>
+                    <div class="text-xs font-bold text-slate-400">4</div>
+                </div>
+                <div class="bg-white px-4 py-2 rounded-lg shadow-sm border border-slate-200 text-center hover:scale-105 transition-transform">
+                    <!-- Updated Turus 5 -->
+                    <div class="text-2xl font-mono font-bold text-blue-500 tally-5">||||</div>
+                    <div class="text-xs font-bold text-slate-400 mt-1">5</div>
+                </div>
+            </div>
+
+            <!-- Table Example -->
+            <div class="bg-emerald-50/80 rounded-2xl p-4 md:p-6 border border-emerald-100 shadow-sm">
+                <h3 class="text-center font-bold text-emerald-700 mb-4 text-lg">🕌 Jadwal Shalat Wajib</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse bg-white rounded-xl shadow-sm overflow-hidden">
+                        <thead class="bg-gradient-to-r from-emerald-400 to-emerald-500 text-white">
+                            <tr>
+                                <th class="p-3 text-center">Nama Shalat</th>
+                                <th class="p-3 text-center">Jumlah Rakaat</th>
+                                <th class="p-3 text-center">Turus</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-emerald-100 text-slate-600 font-medium">
+                            <tr>
+                                <td class="p-3 text-center">Subuh</td>
+                                <td class="p-3 text-center text-xl font-bold">2</td>
+                                <td class="p-3 text-center font-mono text-lg tracking-widest text-emerald-600 bg-emerald-50">||</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 text-center">Dzuhur</td>
+                                <td class="p-3 text-center text-xl font-bold">4</td>
+                                <td class="p-3 text-center font-mono text-lg tracking-widest text-emerald-600 bg-emerald-50">||||</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 text-center">Ashar</td>
+                                <td class="p-3 text-center text-xl font-bold">4</td>
+                                <td class="p-3 text-center font-mono text-lg tracking-widest text-emerald-600 bg-emerald-50">||||</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 text-center">Maghrib</td>
+                                <td class="p-3 text-center text-xl font-bold">3</td>
+                                <td class="p-3 text-center font-mono text-lg tracking-widest text-emerald-600 bg-emerald-50">|||</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 text-center">Isya</td>
+                                <td class="p-3 text-center text-xl font-bold">4</td>
+                                <td class="p-3 text-center font-mono text-lg tracking-widest text-emerald-600 bg-emerald-50">||||</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 3: Piktogram -->
+        <div class="glass-card p-6 md:p-8">
+            <h2 class="text-xl font-bold text-slate-800 mb-4 border-b-2 border-dashed border-slate-200 pb-2">
+                2. Mengenal Diagram Gambar (Piktogram)
+            </h2>
+            <p class="mb-4 text-slate-600">Diagram ini menggunakan <b>gambar benda sesungguhnya</b> untuk mewakili jumlah bilangan.</p>
+            
+            <div class="bg-blue-50/80 p-4 rounded-xl border border-blue-200 mb-6 shadow-sm">
+                <p class="font-bold text-blue-700 mb-2">🚗 Mainan Uways:</p>
+                <ul class="list-disc list-inside text-slate-600 ml-2 space-y-1">
+                    <li>Mobil-mobilan: 5 buah</li>
+                    <li>Robot: 3 buah</li>
+                    <li>Kelereng: 10 buah</li>
+                </ul>
+            </div>
+
+            <!-- Interactive Piktogram -->
+            <div class="space-y-4">
+                <div class="flex items-center gap-4 bg-white/60 p-3 rounded-xl shadow-sm border border-slate-100 backdrop-blur-sm">
+                    <div class="w-24 font-bold text-slate-600">Mobilan</div>
+                    <div class="flex-1 flex flex-wrap gap-2 p-2 bg-slate-50/50 rounded-lg">
+                        <i class="fas fa-car text-red-500 text-2xl float-anim" style="animation-delay: 0.1s"></i>
+                        <i class="fas fa-car text-red-500 text-2xl float-anim" style="animation-delay: 0.2s"></i>
+                        <i class="fas fa-car text-red-500 text-2xl float-anim" style="animation-delay: 0.3s"></i>
+                        <i class="fas fa-car text-red-500 text-2xl float-anim" style="animation-delay: 0.4s"></i>
+                        <i class="fas fa-car text-red-500 text-2xl float-anim" style="animation-delay: 0.5s"></i>
+                    </div>
+                    <div class="w-10 text-center font-bold text-red-500 text-xl">5</div>
+                </div>
+                <!-- ... Robot & Kelereng ... -->
+                 <div class="flex items-center gap-4 bg-white/60 p-3 rounded-xl shadow-sm border border-slate-100 backdrop-blur-sm">
+                    <div class="w-24 font-bold text-slate-600">Robot</div>
+                    <div class="flex-1 flex flex-wrap gap-2 p-2 bg-slate-50/50 rounded-lg">
+                        <i class="fas fa-robot text-blue-500 text-2xl float-anim" style="animation-delay: 0.1s"></i>
+                        <i class="fas fa-robot text-blue-500 text-2xl float-anim" style="animation-delay: 0.2s"></i>
+                        <i class="fas fa-robot text-blue-500 text-2xl float-anim" style="animation-delay: 0.3s"></i>
+                    </div>
+                    <div class="w-10 text-center font-bold text-blue-500 text-xl">3</div>
+                </div>
+                <div class="flex items-center gap-4 bg-white/60 p-3 rounded-xl shadow-sm border border-slate-100 backdrop-blur-sm">
+                    <div class="w-24 font-bold text-slate-600">Kelereng</div>
+                    <div class="flex-1 flex flex-wrap gap-2 p-2 bg-slate-50/50 rounded-lg">
+                        <i class="fas fa-circle text-green-500 text-lg"></i>
+                        <i class="fas fa-circle text-green-500 text-lg"></i>
+                        <i class="fas fa-circle text-green-500 text-lg"></i>
+                        <i class="fas fa-circle text-green-500 text-lg"></i>
+                        <i class="fas fa-circle text-green-500 text-lg"></i>
+                        <i class="fas fa-circle text-green-500 text-lg"></i>
+                        <i class="fas fa-circle text-green-500 text-lg"></i>
+                        <i class="fas fa-circle text-green-500 text-lg"></i>
+                        <i class="fas fa-circle text-green-500 text-lg"></i>
+                        <i class="fas fa-circle text-green-500 text-lg"></i>
+                    </div>
+                    <div class="w-10 text-center font-bold text-green-500 text-xl">10</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 4: Diagram Batang -->
+        <div class="glass-card p-6 md:p-8">
+            <h2 class="text-xl font-bold text-slate-800 mb-4 border-b-2 border-dashed border-slate-200 pb-2">
+                3. Mengenal Diagram Batang
+            </h2>
+             <div class="h-64 bg-white p-4 rounded-xl shadow-inner border border-slate-200 flex items-end justify-around pb-8 relative">
+                <div class="absolute inset-0 pointer-events-none px-4 pb-8 flex flex-col justify-between opacity-20">
+                    <div class="border-t border-slate-400 w-full h-0"></div>
+                    <div class="border-t border-slate-400 w-full h-0"></div>
+                    <div class="border-t border-slate-400 w-full h-0"></div>
+                    <div class="border-t border-slate-400 w-full h-0"></div>
+                    <div class="border-t border-slate-400 w-full h-0"></div>
+                </div>
+                <div class="flex flex-col items-center w-1/4 h-full justify-end group">
+                    <div class="text-sm font-bold text-slate-500 mb-1">5</div>
+                    <div class="w-full max-w-[50px] bg-red-400 rounded-t-lg shadow-md hover:bg-red-500 transition-all cursor-pointer relative" style="height: 50%;">
+                        <i class="fas fa-car text-white opacity-50 absolute bottom-2 left-1/2 -translate-x-1/2"></i>
+                    </div>
+                </div>
+                <div class="flex flex-col items-center w-1/4 h-full justify-end group">
+                    <div class="text-sm font-bold text-slate-500 mb-1">3</div>
+                    <div class="w-full max-w-[50px] bg-blue-400 rounded-t-lg shadow-md hover:bg-blue-500 transition-all cursor-pointer relative" style="height: 30%;">
+                         <i class="fas fa-robot text-white opacity-50 absolute bottom-2 left-1/2 -translate-x-1/2"></i>
+                    </div>
+                </div>
+                <div class="flex flex-col items-center w-1/4 h-full justify-end group">
+                    <div class="text-sm font-bold text-slate-500 mb-1">10</div>
+                    <div class="w-full max-w-[50px] bg-green-400 rounded-t-lg shadow-md hover:bg-green-500 transition-all cursor-pointer relative" style="height: 100%;">
+                         <i class="fas fa-circle text-white opacity-50 absolute bottom-2 left-1/2 -translate-x-1/2"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 5: TANTANGAN -->
+        <div class="glass-card p-6 md:p-8 bg-gradient-to-br from-white to-yellow-50">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="bg-yellow-400 text-white p-3 rounded-full shadow-lg">
+                    <i class="fas fa-gamepad text-2xl"></i>
+                </div>
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800">Tantangan Level 5</h2>
+                    <p class="text-slate-500 text-sm">Baca Bismillah sebelum mulai!</p>
+                </div>
+            </div>
+
+            <!-- Bagian I: Pilihan Ganda -->
+            <div class="mb-8">
+                <h3 class="font-bold text-blue-600 text-lg mb-4 bg-blue-50 p-2 rounded-lg inline-block">Bagian I: Pilihan Ganda</h3>
+                
+                <div class="space-y-6">
+                    <!-- Q1 -->
+                    <div class="question-block" id="q1">
+                        <p class="font-bold text-slate-700 mb-3">1. Agar data yang kita catat itu benar dan sesuai kenyataan, kita harus memiliki sifat ....</p>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                            <button onclick="checkAnswer(this, true, 'q1')" class="btn-option bg-white p-3 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-left">a. Jujur (Siddiq)</button>
+                            <button onclick="checkAnswer(this, false, 'q1')" class="btn-option bg-white p-3 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-left">b. Pemarah</button>
+                            <button onclick="checkAnswer(this, false, 'q1')" class="btn-option bg-white p-3 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-left">c. Terburu-buru</button>
+                        </div>
+                    </div>
+
+                    <!-- Q2 (Updated with correct Tally) -->
+                    <div class="question-block" id="q2">
+                        <p class="font-bold text-slate-700 mb-3">2. Ali menghitung shalat Isya (4) + Maghrib (3) = 7 rakaat. Bagaimana turus angka 7?</p>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                            <button onclick="checkAnswer(this, false, 'q2')" class="btn-option bg-white p-3 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-left font-mono text-lg">
+                                a. <span class="tally-5">||||</span> |
+                            </button>
+                            <button onclick="checkAnswer(this, true, 'q2')" class="btn-option bg-white p-3 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-left font-mono text-lg">
+                                b. <span class="tally-5">||||</span> ||
+                            </button>
+                            <button onclick="checkAnswer(this, false, 'q2')" class="btn-option bg-white p-3 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-left font-mono text-lg">
+                                c. <span class="tally-5">||||</span> |||
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Q3 (Updated with correct Tally) -->
+                    <div class="question-block" id="q3">
+                        <div class="font-bold text-slate-700 mb-3 bg-slate-50 p-3 rounded-lg border border-slate-200">
+                            3. Perhatikan data hafalan berikut:<br>
+                            <div class="mt-2 font-mono">
+                                Al-A'la &nbsp;&nbsp;: <span class="tally-5">||||</span> <span class="tally-5">||||</span><br>
+                                At-Thariq : <span class="tally-5">||||</span> <span class="tally-5">||||</span> ||<br>
+                                Al-Buruj &nbsp;&nbsp;: ||
+                            </div>
+                            <div class="mt-2 font-sans">Surat apa yang paling banyak dihafal?</div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                            <button onclick="checkAnswer(this, false, 'q3')" class="btn-option bg-white p-3 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-left">a. Al-A'la</button>
+                            <button onclick="checkAnswer(this, true, 'q3')" class="btn-option bg-white p-3 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-left">b. At-Thariq</button>
+                            <button onclick="checkAnswer(this, false, 'q3')" class="btn-option bg-white p-3 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-left">c. Al-Buruj</button>
+                        </div>
+                    </div>
+
+                    <!-- Q4 -->
+                    <div class="question-block" id="q4">
+                        <p class="font-bold text-slate-700 mb-3">4. Data Buah Kesukaan: Semangka (10), Melon (5), Jeruk (6). Buah apa yang harus dibeli paling banyak?</p>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                            <button onclick="checkAnswer(this, false, 'q4')" class="btn-option bg-white p-3 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-left">a. Jeruk</button>
+                            <button onclick="checkAnswer(this, false, 'q4')" class="btn-option bg-white p-3 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-left">b. Melon</button>
+                            <button onclick="checkAnswer(this, true, 'q4')" class="btn-option bg-white p-3 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-left">c. Semangka</button>
+                        </div>
+                    </div>
+
+                    <!-- Q5 -->
+                    <div class="question-block" id="q5">
+                        <p class="font-bold text-slate-700 mb-3">5. Mengapa kita perlu merapikan data menjadi diagram?</p>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                            <button onclick="checkAnswer(this, false, 'q5')" class="btn-option bg-white p-3 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-left">a. Agar terlihat rumit</button>
+                            <button onclick="checkAnswer(this, true, 'q5')" class="btn-option bg-white p-3 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-left">b. Agar mudah dibaca dan rapi</button>
+                            <button onclick="checkAnswer(this, false, 'q5')" class="btn-option bg-white p-3 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-left">c. Agar datanya hilang</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bagian II: Esai -->
+            <div class="mb-8 p-4 bg-white rounded-2xl border border-slate-200">
+                <h3 class="font-bold text-purple-600 text-lg mb-4 bg-purple-50 p-2 rounded-lg inline-block">Bagian II: Esai Singkat</h3>
+                <!-- ... Chart Preview ... -->
+                <div class="flex items-end justify-center space-x-6 h-40 mb-6 border-b border-slate-300 pb-2">
+                    <div class="flex flex-col items-center group">
+                        <div class="h-24 w-12 bg-purple-400 rounded-t-md relative group-hover:bg-purple-500"><span class="absolute -top-6 left-1/2 -translate-x-1/2 text-sm font-bold opacity-0 group-hover:opacity-100">6</span></div>
+                        <span class="text-xs font-bold mt-1">Senin</span>
+                    </div>
+                    <div class="flex flex-col items-center group">
+                        <div class="h-16 w-12 bg-purple-400 rounded-t-md relative group-hover:bg-purple-500"><span class="absolute -top-6 left-1/2 -translate-x-1/2 text-sm font-bold opacity-0 group-hover:opacity-100">4</span></div>
+                        <span class="text-xs font-bold mt-1">Selasa</span>
+                    </div>
+                    <div class="flex flex-col items-center group">
+                        <div class="h-32 w-12 bg-purple-400 rounded-t-md relative group-hover:bg-purple-500"><span class="absolute -top-6 left-1/2 -translate-x-1/2 text-sm font-bold opacity-0 group-hover:opacity-100">8</span></div>
+                        <span class="text-xs font-bold mt-1">Rabu</span>
+                    </div>
+                    <div class="flex flex-col items-center group">
+                        <div class="h-16 w-12 bg-purple-400 rounded-t-md relative group-hover:bg-purple-500"><span class="absolute -top-6 left-1/2 -translate-x-1/2 text-sm font-bold opacity-0 group-hover:opacity-100">4</span></div>
+                        <span class="text-xs font-bold mt-1">Kamis</span>
+                    </div>
+                </div>
+                <!-- Essay Inputs -->
+                <div class="space-y-4">
+                    <div>
+                        <p class="font-bold text-sm mb-1">6. Pada hari apa jumlah siswa piket paling sedikit?</p>
+                        <textarea class="w-full border p-2 rounded-lg text-sm bg-slate-50" rows="1" placeholder="Jawab di sini..."></textarea>
+                    </div>
+                    <div>
+                        <p class="font-bold text-sm mb-1">7. Apakah ada hari yang jumlah siswa piketnya sama? Hari apa saja?</p>
+                        <textarea class="w-full border p-2 rounded-lg text-sm bg-slate-50" rows="1" placeholder="Jawab di sini..."></textarea>
+                    </div>
+                    <button onclick="toggleAnswer('essay-key')" class="bg-purple-500 text-white px-4 py-2 rounded-lg hover:bg-purple-600 text-sm font-bold">
+                        <i class="fas fa-key mr-2"></i>Cek Kunci Jawaban
+                    </button>
+                    <div id="essay-key" class="hidden bg-green-50 p-4 rounded-lg border border-green-200 mt-2">
+                        <p class="font-bold text-green-700 mb-1">Kunci Jawaban:</p>
+                        <ul class="text-sm text-green-800 list-disc ml-4">
+                            <li>6. Selasa dan Kamis (4 siswa)</li>
+                            <li>7. Ya, hari Selasa dan Kamis.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bagian III: Studi Kasus -->
+            <div class="bg-orange-50 p-4 rounded-2xl border border-orange-200">
+                <h3 class="font-bold text-orange-600 text-lg mb-4 bg-orange-100 p-2 rounded-lg inline-block">Bagian III: Studi Kasus</h3>
+                <p class="text-sm mb-4">Aisyah merapikan lemari buku. Bantu Aisyah melengkapi tabel turus ini!</p>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full bg-white rounded-xl overflow-hidden border border-orange-200">
+                        <thead class="bg-orange-400 text-white text-sm">
+                            <tr>
+                                <th class="p-2 text-left">Jenis Buku</th>
+                                <th class="p-2 text-left">Turus (Ketik |||)</th>
+                                <th class="p-2 text-center">Angka</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-sm">
+                            <tr class="border-b">
+                                <td class="p-2 font-bold">Cerita Nabi</td>
+                                <td class="p-2"><input type="text" class="border p-1 rounded w-full font-mono bg-slate-50" placeholder="..."></td>
+                                <td class="p-2 text-center font-bold text-slate-600">5</td>
+                            </tr>
+                            <tr class="border-b">
+                                <td class="p-2 font-bold">Pelajaran</td>
+                                <td class="p-2"><input type="text" class="border p-1 rounded w-full font-mono bg-slate-50" placeholder="..."></td>
+                                <td class="p-2 text-center font-bold text-slate-600">8</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2 font-bold">Mewarnai</td>
+                                <td class="p-2"><input type="text" class="border p-1 rounded w-full font-mono bg-slate-50" placeholder="..."></td>
+                                <td class="p-2 text-center font-bold text-slate-600">3</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <button onclick="toggleAnswer('case-key')" class="mt-4 bg-orange-500 text-white px-4 py-2 rounded-lg hover:bg-orange-600 text-sm font-bold">
+                    <i class="fas fa-eye mr-2"></i>Lihat Turus yang Benar
+                </button>
+                <div id="case-key" class="hidden bg-white p-4 rounded-lg border border-slate-200 mt-2 font-mono text-center text-orange-600 font-bold text-lg">
+                    <div class="mb-2">Cerita Nabi: <span class="tally-5">||||</span> (5)</div>
+                    <div class="mb-2">Pelajaran: <span class="tally-5">||||</span> ||| (8)</div>
+                    <div>Mewarnai: ||| (3)</div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- AI Chat Box (Hidden by default) -->
+    <div id="ai-chat" class="hidden ai-chat-box glass-card border-blue-200">
+        <div class="bg-blue-500 text-white p-3 rounded-t-xl flex justify-between items-center">
+            <span class="font-bold"><i class="fas fa-robot mr-2"></i> Si Pintar AI</span>
+            <button onclick="toggleAIChat()"><i class="fas fa-times"></i></button>
+        </div>
+        <div id="chat-msgs" class="chat-messages bg-white/50">
+            <div class="msg msg-ai">Halo! Aku Si Pintar. Ada yang bingung tentang Data atau Diagram? Tanya aku ya! ✨</div>
+        </div>
+        <div class="p-3 border-t bg-white rounded-b-xl flex gap-2">
+            <input type="text" id="chat-input" placeholder="Tanya sesuatu..." class="flex-1 px-3 py-2 text-sm border rounded-lg focus:outline-none focus:border-blue-400">
+            <button onclick="sendChatMessage()" class="bg-blue-500 text-white px-3 py-2 rounded-lg"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="text-center py-6 text-slate-400 text-sm font-medium">
+        <p>Editor by Miss Nofita_SDIT Uways Al Qarny</p>
+    </div>
+
+    <script>
+        const apiKey = ""; // Set at runtime
+
+        // --- GEMINI API INTEGRATION ---
+        async function callGemini(prompt, systemPrompt = "") {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] }
+            };
+            
+            // Exponential backoff strategy
+            let delay = 1000;
+            for (let i = 0; i < 5; i++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    
+                    if (!response.ok) {
+                        // If error 429 (Too Many Requests) or 5xx (Server Error), retry
+                        if (response.status === 429 || response.status >= 500) {
+                             throw new Error(`Retryable error: ${response.status}`);
+                        }
+                        throw new Error(`API Error: ${response.status}`);
+                    }
+                    
+                    const data = await response.json();
+                    return data.candidates?.[0]?.content?.parts?.[0]?.text || "Maaf, AI tidak dapat merespon.";
+                } catch (error) {
+                    if (i === 4) { // Last attempt failed
+                        console.error("Gemini API Error:", error);
+                        return "Maaf, koneksi ke Si Pintar sedang sibuk. Coba lagi nanti ya!";
+                    }
+                    // Wait before retrying
+                    await new Promise(r => setTimeout(r, delay));
+                    delay *= 2; // Exponential increase: 1s, 2s, 4s, 8s, 16s
+                }
+            }
+        }
+
+        // Fitur 1: Generator Soal Kustom (Detektif Data)
+        async function generateCustomChallenge() {
+            const theme = document.getElementById('ai-theme-input').value || "Hewan";
+            const output = document.getElementById('ai-challenge-output');
+            const loader = document.getElementById('ai-gen-loader');
+            const btn = document.getElementById('gen-btn');
+
+            btn.disabled = true;
+            loader.classList.remove('hidden');
+            output.classList.add('hidden');
+
+            // UPDATE: Menambahkan instruksi spesifik untuk format turus HTML
+            const systemPrompt = "Anda adalah tutor matematika SD yang ceria. Buatkan satu soal data/diagram singkat berdasarkan tema dari user. Gunakan format HTML sederhana (jangan Markdown). PENTING: Untuk penulisan turus angka 5, WAJIB gunakan kode HTML ini persis: <span class='tally-5'>||||</span>. Contoh turus 7: <span class='tally-5'>||||</span> ||.";
+            
+            const prompt = `Buatkan soal matematika tentang menghitung data menggunakan turus atau piktogram dengan tema: ${theme}. Berikan juga kunci jawabannya di bagian bawah tersembunyi.`;
+
+            const text = await callGemini(prompt, systemPrompt);
+            
+            // Karena output sekarang HTML murni, kita tidak perlu replace newline terlalu agresif jika AI memberikan HTML structure
+            output.innerHTML = `<div class="prose prose-sm">${text.replace(/\n/g, '<br>')}</div>`;
+            loader.classList.add('hidden');
+            output.classList.remove('hidden');
+            btn.disabled = false;
+        }
+
+        // Fitur 2: Chatbot "Si Pintar"
+        async function sendChatMessage() {
+            const input = document.getElementById('chat-input');
+            const msgContainer = document.getElementById('chat-msgs');
+            const text = input.value.trim();
+            if (!text) return;
+
+            // Append user message
+            msgContainer.innerHTML += `<div class="msg msg-user">${text}</div>`;
+            input.value = "";
+            msgContainer.scrollTop = msgContainer.scrollHeight;
+
+            // Loading state
+            const loadingId = "loading-" + Date.now();
+            msgContainer.innerHTML += `<div class="msg msg-ai" id="${loadingId}"><div class="loader"></div> Berpikir...</div>`;
+            msgContainer.scrollTop = msgContainer.scrollHeight;
+
+            // UPDATE: Instruksi agar chatbot juga bisa menjelaskan turus dengan benar jika diminta
+            const systemPrompt = "Anda adalah asisten belajar bernama 'Si Pintar' untuk anak SD kelas 4-5. Jelaskan konsep matematika (Data & Diagram). Gunakan bahasa ramah & emoji. Jika perlu menulis turus 5, gunakan: <span class='tally-5'>||||</span>.";
+            const aiResponse = await callGemini(text, systemPrompt);
+
+            document.getElementById(loadingId).innerHTML = aiResponse; // Changed to innerHTML to render the span
+            msgContainer.scrollTop = msgContainer.scrollHeight;
+        }
+
+        // Fitur 3: Mesin Tabel Ajaib
+        async function generateTableFromStory() {
+            const input = document.getElementById('story-input').value.trim();
+            const output = document.getElementById('magic-table-output');
+            const loader = document.getElementById('magic-table-loader');
+            const btn = document.getElementById('table-btn');
+
+            if (!input) {
+                output.innerHTML = "<p class='text-red-500 font-bold'>Tulis ceritamu dulu ya!</p>";
+                output.classList.remove('hidden');
+                return;
+            }
+
+            btn.disabled = true;
+            loader.classList.remove('hidden');
+            output.classList.add('hidden');
+
+            // UPDATE: Instruksi sangat spesifik untuk format turus di dalam tabel
+            const systemPrompt = "Anda adalah asisten matematika. Tugas Anda adalah mengubah cerita pendek menjadi tabel HTML sederhana. Jangan gunakan Markdown. Gunakan kelas CSS 'w-full magic-table'. Kolom: 'Benda/Hal', 'Jumlah (Angka)', 'Turus'. ATURAN PENTING TURUS: Untuk setiap kelipatan 5, GUNAKAN KODE HTML INI: <span class='tally-5'>||||</span>. Contoh angka 8 = <span class='tally-5'>||||</span> |||.";
+            
+            const prompt = `Ubah cerita ini menjadi tabel HTML: "${input}"`;
+
+            let tableHtml = await callGemini(prompt, systemPrompt);
+            // Clean up possible markdown fences if the AI adds them despite instructions
+            tableHtml = tableHtml.replace(/```html/g, '').replace(/```/g, '');
+
+            output.innerHTML = tableHtml;
+            loader.classList.add('hidden');
+            output.classList.remove('hidden');
+            btn.disabled = false;
+        }
+
+        // UI Helpers
+        function toggleAIChat() {
+            document.getElementById('ai-chat').classList.toggle('hidden');
+        }
+
+        function checkAnswer(btn, isCorrect, qId) {
+            const btns = document.getElementById(qId).querySelectorAll('button');
+            btns.forEach(b => b.disabled = true);
+            if (isCorrect) {
+                btn.classList.add('btn-correct');
+                btn.innerHTML += ' <i class="fas fa-check float-right mt-1"></i>';
+            } else {
+                btn.classList.add('btn-wrong');
+                btn.innerHTML += ' <i class="fas fa-times float-right mt-1"></i>';
+                // Show correct
+                btns.forEach(b => {
+                    if (b.onclick.toString().includes('true')) {
+                        b.classList.add('btn-correct');
+                        b.style.opacity = '0.7';
+                    }
+                });
+            }
+        }
+
+        function toggleAnswer(id) {
+            const el = document.getElementById(id);
+            el.classList.toggle('hidden');
+        }
+    </script>
+</body>
+</html>
